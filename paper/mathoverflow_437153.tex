@@ -1,0 +1,615 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+\newcommand{\acosh}{\mathrm{arcosh}}
+\newcommand{\asinh}{\mathrm{arsinh}}
+\newcommand{\convH}{\mathrm{conv}_{\mathbb{H}}}
+\newcommand{\intH}{\mathrm{int}_{\mathbb{H}}}
+\newcommand{\dH}{d_{\mathbb{H}}}
+\newcommand{\lift}{\mathrm{lift}}
+\newcommand{\Vtf}{\mathcal{V}_{24}}
+\newcommand{\Vsn}{\mathcal{V}_{\mathrm{snub}}}
+\newcommand{\Vsx}{\mathcal{V}_{600}}
+
+\emergencystretch=1.5em
+\raggedbottom
+
+\title[Nonexistence of a 5-Cell-600-Cell Hyperbolic Honeycomb]{Nonexistence of a 5-Cell-600-Cell Hyperbolic Honeycomb\\and of Nontrivial 24-Cell Partial Diminishings of \texorpdfstring{$\{3,3,3,5\}$}{\{3,3,3,5\}}}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 52C22, 51M10; Secondary 52B15, 20F55}
+\keywords{Hyperbolic honeycombs, order-5 5-cell honeycomb, regular 600-cell, snub 24-cell, binary icosahedral group, inscribed 24-cells, vertex-figure diminishing, Coxeter reflection groups, MathOverflow 437153}
+
+\begin{document}
+
+\begin{abstract}
+We prove that hyperbolic 4-space $\mathbb{H}^4$ admits no locally finite face-to-face convex honeycomb whose cells are regular 5-cells $\{3,3,3\}$ and regular 600-cells $\{3,3,5\}$ and whose vertex figures are congruent to the uniform snub 24-cell $s\{3,4,3\}$, even without assuming vertex-transitivity, fixed chirality, or a common edge length. This resolves in the negative the problem posed by Daniel Sebald on MathOverflow (question 437153, December 2022) and excludes the locally self-consistent alternating candidate $s4o3o3o3x$ obtained by deleting an independent vertex set of the regular order-5 5-cell honeycomb $\{3,3,3,5\}$ and replacing each vacated vertex star by a regular 600-cell. Although hyperbolic ridge holonomy closes simultaneously for all ridge types at the unique common edge length $s_* = \acosh(2 + \sqrt{5}) = 2\,\acosh(\varphi)$, where $\varphi = (1 + \sqrt{5})/2$ and the internal dihedral angles of $\{3,3,3\}$ and $\{3,3,5\}$ equal $2\pi/5$ and $4\pi/5$, vertex-star duality reduces global assembly to assigning an inscribed 24-cell $C_v \ni v$ to each vertex $v$ of a single 600-cell compatibly across shared tetrahedral facets. Over cliques of size $1, 2, 3, 4$ in $\{3,3,5\}$, the exact count of compatible assignments follows the sharp threshold $5, 5, 1, 0$, obstructing extension at the first tetrahedral corona. Combining this threshold with an icosahedral antipode-counting identity and an explicit arithmetic $[3,3,3,5]$ Coxeter Dirichlet-Voronoi construction of $\{3,3,3,5\}$ over $\mathbb{Z}[\varphi]$, we further prove that a $k$-fold 24-cell partial diminishing $k\text{-pd}\{3,3,3,5\}$ ($0 \le k \le 6$) exists if and only if $k \in \{0, 6\}$, and that $\{3,3,3,5\}$ admits no 24-cell-linked 6-coloring. All theorems are formally verified in Lean~4 using only the standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{The 5-cell-600-cell problem and 24-cell diminishings of \texorpdfstring{$\{3,3,3,5\}$}{\{3,3,3,5\}}}\label{subsec:problem}
+
+Among the compact regular Coxeter honeycombs in hyperbolic spaces classified by Coxeter~\cite{Cox56}, the order-5 5-cell honeycomb $\{3,3,3,5\}$ in hyperbolic 4-space $\mathbb{H}^4$ sits at the confluence of hyperbolic reflection geometry and quaternionic polytope theory~\cite{Cox73,Rat19,Vin85}. Its cells are congruent regular hyperbolic 5-cells $\{3,3,3\}$, five surrounding each triangular 2-face, and its vertex figure at every vertex is the regular 120-vertex 600-cell $\{3,3,5\}$. Identified with the binary icosahedral group $2I$ of unit quaternions in $\mathbb{R}^4$, the vertex set of $\{3,3,5\}$ contains the 24-element binary tetrahedral subgroup $2T$ as an inscribed regular 24-cell $\{3,4,3\}$, whose 96-vertex complement is Gosset's semiregular snub 24-cell $s\{3,4,3\}$~\cite{Cox40,Cox73,Cox88,Gos00}. Altogether $\{3,3,5\}$ contains $25$ congruent inscribed copies of $\{3,4,3\}$, organized into ten chiral partitions into five pairwise disjoint 24-cells~\cite{Cox73,Cox85}. Deleting $k \in \{0, 1, 2, 3, 4, 5\}$ pairwise disjoint inscribed 24-cells from $\{3,3,5\}$ yields the convex $k$-icositetradiminished 600-cell $k\text{-id}\{3,3,5\}$ on $120 - 24 k$ vertices, recovering $\{3,3,5\}$ for $k = 0$, $s\{3,4,3\}$ for $k = 1$, and $\{3,4,3\}$ for $k = 4$~\cite{Cox88,Kli26}.
+
+On December 24, 2022, Daniel Sebald~\cite{Seb22} asked whether there exists a convex uniform honeycomb in 4-space whose cells are regular 5-cells and regular 600-cells and whose vertex figure is the snub 24-cell $s\{3,4,3\}$. As observed by R.~Klitzing~\cite{Kli26,Seb22}, every local metric and incidence requirement closes in $\mathbb{H}^4$ at the exact edge length of $\{3,3,3,5\}$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \emph{Facet-cell correspondence.} The $144$ facets of $s\{3,4,3\}$ consist of $24$ regular icosahedra (the vertex figures of $24$ incident $\{3,3,5\}$ cells) and $96 + 24 = 120$ regular tetrahedra (the vertex figures of $120$ incident $\{3,3,3\}$ cells), joined along $480$ triangular faces and $432$ edges~\cite{Cox73,Cox88,Kli26}.
+\item \emph{Simultaneous hyperbolic dihedral holonomy.} At every edge of $s\{3,4,3\}$, the incident facets are either two icosahedra and one tetrahedron or one icosahedron and three tetrahedra. In $\mathbb{H}^4$ of sectional curvature $-1$, at the unique scale
+\begin{equation}\label{eq:sstar}
+s_* = \acosh(2 + \sqrt{5}) = \acosh(\varphi^3) = 2\,\acosh(\varphi), \qquad \varphi = \frac{1 + \sqrt{5}}{2},
+\end{equation}
+the regular 5-cell has internal dihedral angle $\theta_5(s_*) = 2\pi/5$ ($72^\circ$) and the regular 600-cell has internal dihedral angle $\theta_{600}(s_*) = 4\pi/5$ ($144^\circ$). Because $\theta_{600}(s_*) = 2\,\theta_5(s_*)$, both snub-24 ridge cycles and the order-5 5-cell cycle sum to $2\pi$ simultaneously:
+\[
+2\,\theta_{600}(s_*) + \theta_5(s_*) = 2\pi, \qquad \theta_{600}(s_*) + 3\,\theta_5(s_*) = 2\pi, \qquad 5\,\theta_5(s_*) = 2\pi.
+\]
+\item \emph{Exact star replacement in $\{3,3,3,5\}$.} At edge length $s_*$, the hyperbolic circumradius of $\{3,3,5\}$ equals $R_{600}(s_*) = s_*$ and the inradii and circumradii satisfy $r_{600}(s_*) - r_5(s_*) = R_5(s_*)$, so the union of the $600$ cells of $\{3,3,3,5\}$ meeting at any vertex $o$ is a single regular hyperbolic 600-cell of edge length $s_*$ centered at $o$. Deleting an independent subset $S$ of vertices of $\{3,3,3,5\}$ that meets every surviving vertex link in an inscribed 24-cell replaces each vacated vertex star by a regular 600-cell of edge length $s_*$ and diminishes every surviving vertex figure from $\{3,3,5\}$ to $s\{3,4,3\}$, giving the candidate honeycomb $1\text{-pd}\{3,3,3,5\}$ (denoted $s4o3o3o3x$ in~\cite{Kli26,Seb22}).
+\item \emph{Low-codimension chiral compatibility.} Although the embedding of $s\{3,4,3\}$ in $\{3,3,5\}$ is chiral, the local choice of omitted 24-cell extends compatibly along every edge of $\{3,3,5\}$ (in five ways) and across every triangular face of $\{3,3,5\}$ (in one way).
+\end{enumerate}
+
+In a closely related program, W.~Krieger (2013, documented in Klitzing's Polytope Encyclopedia~\cite{Kli26}) proposed the full sequence of $k$-fold 24-cell partial diminishings $k\text{-pd}\{3,3,3,5\}$ for $1 \le k \le 5$, obtained by deleting a vertex set $S \subset V(\{3,3,3,5\})$ that cuts every surviving vertex link in $k$ pairwise disjoint inscribed 24-cells (yielding $k\text{-id}\{3,3,5\}$ as new vertex figure) and cuts every deleted vertex link in $k - 1$ pairwise disjoint inscribed 24-cells (yielding $(k - 1)\text{-id}\{3,3,5\}$ as replacement cell). R.~Klitzing~\cite{Kli26,Seb22} noted that global consistency of $k\text{-pd}\{3,3,3,5\}$ remained open for all $1 \le k \le 5$ and asked whether $V(\{3,3,3,5\})$ admits a 6-coloring such that around every vertex $v$, each of the five colors other than the color of $v$ forms an inscribed 24-cell of the 600-cell vertex link; in such a coloring, any single color class would realize $1\text{-pd}\{3,3,3,5\}$ (hence Sebald's honeycomb) and any union of $k$ color classes would realize $k\text{-pd}\{3,3,3,5\}$.
+
+We answer Sebald's question in the negative without assuming uniformity, refute all five intermediate partial-diminishing conjectures $1\text{-pd}\{3,3,3,5\}$ through $5\text{-pd}\{3,3,3,5\}$ of W.~Krieger, refute R.~Klitzing's 24-cell-linked 6-coloring conjecture, and construct $\{3,3,3,5\}$ explicitly inside $\mathbb{H}^4$ so that every honeycomb predicate is unconditionally inhabited.
+
+\subsection{Geometric framework and main theorems}\label{subsec:main}
+
+Equip $\mathbb{R}^5$ with the Minkowski bilinear form $\langle x, y \rangle = -x_0 y_0 + \sum_{i=1}^4 x_i y_i$ (\leandecl{minkowskiInner}, \texttt{\#L41}), and let
+\[
+\mathbb{H}^4 = \{x \in \mathbb{R}^5 : \langle x, x \rangle = -1,\ x_0 > 0\}, \qquad \dH(x, y) = \acosh(-\langle x, y \rangle)
+\]
+be the upper-sheet hyperboloid model of constant sectional curvature $-1$ (\leandecl{H4}, \texttt{\#L45}; \leandecl{hypDist}, \texttt{\#L48})~\cite{Rat19}. For a finite subset $P \subset \mathbb{H}^4$, its closed geodesic convex hull (\leandecl{hypHull}, \texttt{\#L56}) is the intersection of $\mathbb{H}^4$ with the nonnegative linear cone generated by $P$. A subset $F \subseteq P$ is an exposed supporting face (\leandecl{IsSupportingFace}, \texttt{\#L65}) if there exists a unit spacelike normal $n \in \mathbb{R}^5$ ($\langle n, n \rangle = 1$) with $\langle n, w \rangle \ge 0$ for all $w \in P$ and $w \in F \iff \langle n, w \rangle = 0$; an exposed edge (\leandecl{IsPolytopeEdge}, \texttt{\#L70}) is an exposed 2-vertex face $\{u, v\} \subseteq P$.
+
+A \emph{convex honeycomb} (\leandecl{IsConvexHoneycomb}, \texttt{\#L80}) is a nonempty collection $\mathcal{T}$ of finite subsets $P \subset \mathbb{H}^4$ such that each $\convH(P)$ has nonempty metric interior in $\mathbb{H}^4$ and exposed vertices, the hulls $\convH(P)$ cover $\mathbb{H}^4$ with pairwise disjoint interiors, every point of $\mathbb{H}^4$ has a metric ball meeting only finitely many cells of $\mathcal{T}$, and any two distinct cells $P_1, P_2 \in \mathcal{T}$ satisfy $\convH(P_1) \cap \convH(P_2) = \convH(P_1 \cap P_2)$ with $P_1 \cap P_2$ exposed in both $P_1$ and $P_2$ whenever nonempty. It is \emph{uniform} (\leandecl{IsConvexUniformHoneycomb}, \texttt{\#L93}) if global surjective hyperbolic isometries preserving $\mathcal{T}$ act transitively on $V(\mathcal{T}) = \bigcup_{P \in \mathcal{T}} P$ (\leandecl{honeycombVertices}, \texttt{\#L76}). Given an orthonormal tangent frame $e = (e_0, e_1, e_2, e_3)$ of $T_o \mathbb{H}^4 = o^\perp$ (\leandecl{IsOrthonormalTangentFrame}, \texttt{\#L99}) and $R > 0$, define the exponential-map sphere lift (\leandecl{sphereLift}, \texttt{\#L106})
+\[
+\lift_{o, e, R}(u) = (\cosh R)\, o + (\sinh R) \sum_{j=0}^3 u_j e_j \qquad (u \in \mathbb{R}^4).
+\]
+A honeycomb $\mathcal{T}$ \emph{has vertex figure} $U \subset S^3$ at $v \in V(\mathcal{T})$ (\leandecl{HasVertexFigure}, \texttt{\#L143}) if there exist an orthonormal frame $e$ of $T_v \mathbb{H}^4$ (of either orientation, allowing both chiralities independently at every vertex) and $R > 0$ such that $\{y : \exists P \in \mathcal{T},\ \mathrm{IsPolytopeEdge}(P, v, y)\} = \lift_{v, e, R}(U)$. Write $\Vtf$, $\Vsn$, and $\Vsx = \Vtf \cup \Vsn$ for the standard unit-sphere vertex sets of $\{3,4,3\}$, $s\{3,4,3\}$, and $\{3,3,5\}$ in $\mathbb{R}^4$ (\leandecl{IsTwentyFourCellDir}, \texttt{\#L118}; \leandecl{IsSnub24CellDir}, \texttt{\#L124}; \leandecl{IsSixHundredCellDir}, \texttt{\#L132}).
+
+\begin{theorem}[Nonexistence of any convex 5-cell-600-cell honeycomb in $\mathbb{H}^4$; \texttt{\#L5403}, \texttt{\#L5636}]\label{thm:nonexist}
+There does not exist a convex honeycomb $\mathcal{T}$ of $\mathbb{H}^4$ such that every cell $P \in \mathcal{T}$ is either a regular hyperbolic 5-cell of some edge length $s_P > 0$ or a regular hyperbolic 600-cell of some edge length $s_P > 0$ and every vertex $v \in V(\mathcal{T})$ has vertex figure congruent to $\Vsn$. In particular, no convex uniform 5-cell-600-cell honeycomb with snub-24-cell vertex figures exists in $\mathbb{H}^4$.
+\end{theorem}
+
+Euclidean and spherical 4-space are already excluded at the dihedral-angle level: the Euclidean dihedral angles $\theta_5(0^+) = \arccos(1/4) \approx 75.5225^\circ$ and $\theta_{600}(0^+) = \arccos(-(1 + 3\sqrt{5})/8) \approx 164.4775^\circ$ satisfy $2\,\theta_{600}(0^+) + \theta_5(0^+) \approx 404.4775^\circ > 360^\circ$ and $\theta_{600}(0^+) + 3\,\theta_5(0^+) \approx 391.0450^\circ > 360^\circ$, and spherical dihedral angles are strictly larger still~\cite{Cox73}. Theorem~\ref{thm:nonexist} therefore settles the problem across all simply connected constant-curvature 4-manifolds.
+
+\begin{theorem}[Hyperbolic dihedral realization, strict monotonicity, and unique holonomy scale; \texttt{\#L490}, \texttt{\#L505}, \texttt{\#L538}, \texttt{\#L8468}]\label{thm:dihedral}
+For every $s > 0$, the functions
+\begin{equation}\label{eq:dihedral}
+\theta_5(s) = \arccos\!\left(\frac{\cosh s}{3\cosh s + 1}\right), \qquad \theta_{600}(s) = \arccos\!\left(-\frac{\sqrt{5}\cosh s + \varphi}{3\cosh s + 1}\right)
+\end{equation}
+are realized as $\arccos(-\langle n_1, n_2 \rangle)$ for inward unit spacelike supporting normals $n_1, n_2$ of adjacent tetrahedral facets of every regular hyperbolic 5-cell and of a regular hyperbolic 600-cell of edge length $s$ in $\mathbb{H}^4$. Both $\theta_5$ and $\theta_{600}$ are strictly decreasing on $(0, \infty)$. Moreover, $s_* = \acosh(2 + \sqrt{5})$ satisfies $\theta_5(s_*) = 2\pi/5$ and $\theta_{600}(s_*) = 4\pi/5$ and is the unique $s > 0$ solving any one of the equations $2\,\theta_{600}(s) + \theta_5(s) = 2\pi$, $\theta_{600}(s) + 3\,\theta_5(s) = 2\pi$, and $5\,\theta_5(s) = 2\pi$.
+\end{theorem}
+
+Write $\mathcal{F}_3(\Vsx)$ for the family of 4-element regular tetrahedral facets $K \subset \Vsx$ with pairwise Euclidean inner product $\varphi/2 = (1 + \sqrt{5})/4$ (\leandecl{IsTet600}, \texttt{\#L202}), and for $v \in K \in \mathcal{F}_3(\Vsx)$ define the vertex-star dual (\leandecl{tetDual}, \texttt{\#L208})
+\begin{equation}\label{eq:tetdual}
+\delta_v(K) = \varphi^{-1} \sum_{w \in K \setminus \{v\}} w - v, \qquad \varphi^{-1} = \frac{\sqrt{5} - 1}{2} = \varphi - 1.
+\end{equation}
+
+\begin{theorem}[Inscribed 24-cell classification and the $5, 5, 1, 0$ corona threshold; \texttt{\#L1914}, \texttt{\#L3861}]\label{thm:corona}
+One has $|\Vsx| = 120$, $|\Vtf| = 24$, and $|\Vsn| = 96$. There are exactly $25$ inscribed regular 24-cells in $\Vsx$ and exactly $10$ partitions of $\Vsx$ into pairwise disjoint inscribed 24-cells; for every $0 \le k \le 5$ there is a disjoint union $U$ of $k$ inscribed 24-cells with $|\Vsx \setminus U| = 120 - 24 k$, and the 12-vertex icosahedral link $\{u \in \Vsx : u_0 = \varphi/2\}$ admits a proper 4-coloring into four color classes of size~$3$. Furthermore, for assignments $v \mapsto C_v$ of an inscribed 24-cell $C_v \ni v$ to each vertex of a clique $Q \subset \Vsx$ satisfying $\delta_u(K) \in C_u \iff \delta_v(K) \in C_v$ whenever $u, v \in Q \cap K$ and $K \in \mathcal{F}_3(\Vsx)$, the exact number of compatible assignments is $5$ for every vertex ($|Q| = 1$), $5$ for every edge ($|Q| = 2$), $1$ for every triangular face ($|Q| = 3$), and $0$ for every tetrahedral facet ($Q = K_0 \in \mathcal{F}_3(\Vsx)$, $|Q| = 4$).
+\end{theorem}
+
+\begin{theorem}[Existence of the regular order-5 5-cell honeycomb $\{3,3,3,5\}$; \texttt{\#L7056}]\label{thm:exist3335}
+There exists a convex uniform honeycomb $\mathcal{T}$ of $\mathbb{H}^4$ all of whose cells are regular hyperbolic 5-cells of edge length $s_* = \acosh(2 + \sqrt{5})$ and all of whose vertices have vertex figure congruent to $\Vsx$.
+\end{theorem}
+
+\begin{theorem}[Classification of $k\text{-pd}\{3,3,3,5\}$ and of 6-colorings; \texttt{\#L7839}, \texttt{\#L8142}]\label{thm:kpd}
+Let $\mathcal{T}$ be any convex honeycomb of $\mathbb{H}^4$ whose cells are regular hyperbolic 5-cells (of arbitrary cell-by-cell edge lengths) and whose vertices have vertex figure congruent to $\Vsx$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For every $0 \le k \le 6$, a subset $S \subseteq V(\mathcal{T})$ satisfies \leandecl{IsPartialDiminishing3335} (\texttt{\#L177}) if and only if $k = 0$ or $k = 6$.
+\item There does not exist a coloring $c : \mathbb{R}^5 \to \{0, 1, 2, 3, 4, 5\}$ satisfying \leandecl{IsSixColoring3335} (\texttt{\#L193}) on $\mathcal{T}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Overview of the proofs and organization}\label{subsec:overview}
+
+The proofs combine four self-contained ingredients. First (Section~\ref{sec:metric}), exact Lorentzian supporting-hyperplane geometry establishes Theorem~\ref{thm:dihedral}, characterizes the exposed edges of hyperbolic 5-cells and 600-cells (via a tight covering-radius estimate $\max_{w \in \Vsx} (m \cdot w)^2 > \frac{3}{4}|m|^2$ ruling out non-edge chords), and forces the critical edge length $s_*$ at every vertex and cell directly from the gap $(1/2, 1) \cap \{u \cdot w : u, w \in \Vsx\} = \{\varphi/2\}$ and hyperbolic ridge holonomy. Second (Sections~\ref{sec:quat} and~\ref{sec:corona}), indexing the $25$ inscribed 24-cells as the double translates $C_{a, b} = g_5^a\,\Vtf\,g_5^b$ ($a, b \in \mathbb{Z}/5\mathbb{Z}$) inside $2I$ yields a short symmetry-driven proof of Theorem~\ref{thm:corona}: 5-fold edge holonomy pairs $C_{3a, -3a}$ with $C_{3a + 4, -3a - 1}$ along $(1, g_{10})$, a 3-cycle in $\mathrm{SO}(4)$ exhibits $(C_{0, 0}, C_{4, 4}, C_{2, 2})$ as the unique compatible triple on a triangular face $\{1, g_{10}, p_0\}$, and rotating that face to the adjacent face $\{1, g_{10}, p_1\}$ inside a tetrahedral facet $K_0 = \{1, g_{10}, p_0, p_1\}$ forces $C_{0, 0} = C_1 = C_{3, 2}$, a contradiction. Section~\ref{sec:nonexist} converts any convex 5-cell-600-cell honeycomb with snub-24 vertex links into a compatible 600-cell corona around a single 600-cell cell, deriving Theorem~\ref{thm:nonexist}. Third (Section~\ref{sec:coxeter}), an explicit arithmetic $[3,3,3,5]$ Coxeter root system in $\mathbb{R}^{1, 4}$ with $\mathbb{Z}[\varphi]$-integral inverse Gram matrix, strictly positive-definite Galois conjugate, and a modulo-$5$ ring homomorphism $a + b\varphi \mapsto a + 3b \bmod 5$ yields an elementary Dirichlet-Voronoi construction of $\{3,3,3,5\}$ (Theorem~\ref{thm:exist3335}). Fourth (Section~\ref{sec:kpd}), complement duality $k \leftrightarrow 6 - k$ reduces Theorem~\ref{thm:kpd} to $k \in \{1, 2, 3\}$; the cases $k \in \{2, 3\}$ fall to an icosahedral antipode-counting formula evaluated at the three corners of a single asymmetric triangle, while $k = 1$ and 6-colorings reduce directly to the $r = 4$ corona obstruction of Theorem~\ref{thm:corona}. Section~\ref{sec:lean} gives the formalization dictionary for the Lean~4 module \texttt{Mathoverflow437153.lean}.
+
+\section{Hyperbolic Metric Rigidity and Exposed-Face Geometry}\label{sec:metric}
+
+\subsection{Supporting facet normals and dihedral angles of \texorpdfstring{$\{3,3,3\}$}{\{3,3,3\}} and \texorpdfstring{$\{3,3,5\}$}{\{3,3,5\}}}\label{subsec:normals}
+
+Set $\varphi = (1 + \sqrt{5})/2$ and $\varphi^{-1} = (\sqrt{5} - 1)/2 = \varphi - 1$, so $\varphi^2 = \varphi + 1$, $\varphi^3 = 2\varphi + 1 = 2 + \sqrt{5}$, and $2 - \varphi = \varphi^{-2} = (\varphi + 1)^{-1}$. For all $x, y \in \mathbb{H}^4$, Cauchy-Schwarz gives $-\langle x, y \rangle \ge 1$ with equality if and only if $x = y$, and any nonzero vector orthogonal to a timelike vector is strictly spacelike~\cite{Rat19}. If two adjacent facets of a hyperbolic 4-polytope $P \subset \mathbb{H}^4$ are exposed by inward unit spacelike normals $n_1, n_2$ ($\langle n_i, n_i \rangle = 1$ and $\langle n_i, w \rangle \ge 0$ for all $w \in P$), their internal dihedral angle equals $\arccos(-\langle n_1, n_2 \rangle)$~\cite{Rat19,Vin85}.
+
+\begin{proposition}[Facet-normal realization of $\theta_5(s)$ and $\theta_{600}(s)$; \texttt{\#L8468}]\label{prop:normals}
+Let $s > 0$ and write $c = \cosh s > 1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Let $P \subset \mathbb{H}^4$ be any regular hyperbolic 5-cell of edge length $s$ (\leandecl{IsRegularFiveCell}, \texttt{\#L111}), so $|P| = 5$ and $\langle v, w \rangle = -c$ for distinct $v, w \in P$. For each $v \in P$, the vector
+\[
+n_v = \frac{1}{\sqrt{(c - 1)(3c + 1)(4c + 1)}}\Biggl((3c + 1)\, v - c \sum_{w \in P \setminus \{v\}} w\Biggr)
+\]
+satisfies $\langle n_v, n_v \rangle = 1$, $\langle n_v, w \rangle = 0$ for all $w \in P \setminus \{v\}$, and $\langle n_v, v \rangle = \sqrt{(c - 1)(4c + 1)/(3c + 1)} > 0$. For distinct $v_1, v_2 \in P$, one has $-\langle n_{v_1}, n_{v_2} \rangle = c/(3c + 1)$, hence $\arccos(-\langle n_{v_1}, n_{v_2} \rangle) = \theta_5(s)$.
+\item Define $R = R_{600}(s) > 0$ by $\sinh^2 R = 2(c - 1)/(2 - \varphi) = 2(\varphi + 1)(c - 1)$. For any $o \in \mathbb{H}^4$ and orthonormal tangent frame $e$ of $T_o \mathbb{H}^4$, the 120-element set $P = \lift_{o, e, R}(\Vsx)$ is a regular hyperbolic 600-cell of edge length $s$ (\leandecl{IsRegularSixHundredCell}, \texttt{\#L135}). For every tetrahedral facet $K \in \mathcal{F}_3(\Vsx)$, its Euclidean centroid $m_K = \frac{1}{4}\sum_{u \in K} u$ satisfies $|m_K|^2 = (2 + 3\varphi)/8$ and $m_K \cdot u \le |m_K|^2$ for all $u \in \Vsx$ with equality if and only if $u \in K$. The vector
+\begin{equation}\label{eq:NK}
+N_K = -(\sinh R)\,|m_K|^2\, o - (\cosh R) \sum_{j=0}^3 (m_K)_j e_j
+\end{equation}
+has positive Minkowski square $\langle N_K, N_K \rangle = |m_K|^2 (3c + 1)/4 > 0$, so $n_K = \langle N_K, N_K \rangle^{-1/2} N_K$ exposes $F_K = \lift_{o, e, R}(K)$ in $P$. For any two adjacent facets $K_1, K_2 \in \mathcal{F}_3(\Vsx)$ with $|K_1 \cap K_2| = 3$, one has $m_{K_1} \cdot m_{K_2} = (7 + 12\varphi)/32$ and
+\[
+-\langle n_{K_1}, n_{K_2} \rangle = -\frac{\sqrt{5}\, c + \varphi}{3c + 1}, \qquad \arccos(-\langle n_{K_1}, n_{K_2} \rangle) = \theta_{600}(s).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Write $S_v = \sum_{w \in P \setminus \{v\}} w$. Direct expansion gives $\langle v, v \rangle = -1$, $\langle v, S_v \rangle = -4c$, and $\langle S_v, S_v \rangle = -4 - 12c$, whence $\langle (3c + 1) v - c S_v, w \rangle = 0$ for $w \in P \setminus \{v\}$ and $\langle (3c + 1) v - c S_v, v \rangle = -(3c + 1) + 4c^2 = (c - 1)(4c + 1) > 0$. Consequently $\langle (3c + 1) v - c S_v, (3c + 1) v - c S_v \rangle = (3c + 1)(c - 1)(4c + 1) > 0$, and for $v_1 \ne v_2$, $\langle (3c + 1) v_1 - c S_{v_1}, (3c + 1) v_2 - c S_{v_2} \rangle = -c(c - 1)(4c + 1)$, giving $-\langle n_{v_1}, n_{v_2} \rangle = c/(3c + 1)$.
+
+(2) For any $u, w \in \Vsx$ with $u \ne w$, one has $|u|^2 = |w|^2 = 1$ and $u \cdot w \le \varphi/2$, with equality on the adjacent pairs of $\{3,3,5\}$ (such as $1$ and $g_{10}$). Therefore
+\[
+-\langle \lift_{o, e, R}(u), \lift_{o, e, R}(w) \rangle = 1 + (1 - u \cdot w)\sinh^2 R \ge 1 + \frac{2 - \varphi}{2}\sinh^2 R = c,
+\]
+with equality if and only if $u \cdot w = \varphi/2$, so $\dH(\lift_{o, e, R}(u), \lift_{o, e, R}(w)) \ge s$ with equality on every edge of $\Vsx$. For $K \in \mathcal{F}_3(\Vsx)$, $16|m_K|^2 = 4 + 12(\varphi/2) = 4 + 6\varphi$, giving $|m_K|^2 = (2 + 3\varphi)/8$, and a direct coordinate check across $\Vtf$ and $\Vsn$ on the standard facet $K_1 = \{1, g_{10}, p_0, p_1\}$ yields $m_{K_1} \cdot u < |m_{K_1}|^2$ for all $u \in \Vsx \setminus K_1$. Since $\langle o, o \rangle = -1$, we have $\langle N_K, \lift_{o, e, R}(u) \rangle = (\cosh R \sinh R)(|m_K|^2 - m_K \cdot u) \ge 0$ with equality if and only if $u \in K$ (and $\langle N_K, o \rangle = (\sinh R)|m_K|^2 > 0$). Because $1 - |m_K|^2 = \frac{3}{8}(2 - \varphi)$, the factor $2 - \varphi$ cancels in
+\[
+\langle N_K, N_K \rangle = -|m_K|^4\sinh^2 R + |m_K|^2\cosh^2 R = |m_K|^2\bigl(1 + (1 - |m_K|^2)\sinh^2 R\bigr) = |m_K|^2\,\frac{3c + 1}{4} > 0.
+\]
+For the adjacent facets $K_1 = \{1, g_{10}, p_0, p_1\}$ and $K_2 = \{1, g_{10}, p_0, p_4\}$, the unshared vertices satisfy $p_1 \cdot p_4 = 1/2$, so $16(m_{K_1} \cdot m_{K_2}) = 3 + 12(\varphi/2) + 1/2 = (7 + 12\varphi)/2$, giving $m_{K_1} \cdot m_{K_2} = (7 + 12\varphi)/32$. Using $\varphi^2 = \varphi + 1$, we have $(2 + 3\varphi)(3\varphi - 1) = 7 + 12\varphi$ (so $(m_{K_1} \cdot m_{K_2})/|m_K|^2 = (3\varphi - 1)/4$), $|m_K|^4 = (2 + 3\varphi)^2/64 = (13 + 21\varphi)/64$, $m_{K_1} \cdot m_{K_2} - |m_K|^4 = (3\varphi + 1)/64$, $(2 + 3\varphi)(5 - 3\varphi) = 1$ (so $|m_K|^{-2} = 8(5 - 3\varphi)$), $(5 - 3\varphi)(\varphi + 1) = 2 - \varphi$, and $(3\varphi + 1)(2 - \varphi) = 2\varphi - 1 = \sqrt{5}$. Substituting $\sinh^2 R = 2(\varphi + 1)(c - 1)$ into $\langle N_{K_1}, N_{K_2} \rangle = -|m_K|^4\sinh^2 R + (m_{K_1} \cdot m_{K_2})\cosh^2 R = m_{K_1} \cdot m_{K_2} + (m_{K_1} \cdot m_{K_2} - |m_K|^4)\sinh^2 R$ yields
+\[
+\langle n_{K_1}, n_{K_2} \rangle = \frac{4\bigl(m_{K_1} \cdot m_{K_2} + (m_{K_1} \cdot m_{K_2} - |m_K|^4)\sinh^2 R\bigr)}{|m_K|^2(3c + 1)} = \frac{(3\varphi - 1) + \sqrt{5}(c - 1)}{3c + 1} = \frac{\sqrt{5}\, c + \varphi}{3c + 1},
+\]
+since $(3\varphi - 1) - (2\varphi - 1) = \varphi$. Hence $-\langle n_{K_1}, n_{K_2} \rangle = -(\sqrt{5}\, c + \varphi)/(3c + 1)$ and $\arccos(-\langle n_{K_1}, n_{K_2} \rangle) = \theta_{600}(s)$.
+\end{proof}
+
+\subsection{Strict monotonicity and uniqueness of the snub-24 holonomy scale}\label{subsec:monotone}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dihedral}]
+Proposition~\ref{prop:normals} proves supporting-normal realization (\texttt{\#L8468}). For $0 < s_1 < s_2$, we have $1 < c_1 = \cosh s_1 < c_2 = \cosh s_2$, and
+\begin{gather*}
+\frac{c_2}{3c_2 + 1} - \frac{c_1}{3c_1 + 1} = \frac{c_2 - c_1}{(3c_1 + 1)(3c_2 + 1)} > 0, \\
+-\frac{\sqrt{5}\, c_2 + \varphi}{3c_2 + 1} + \frac{\sqrt{5}\, c_1 + \varphi}{3c_1 + 1} = \frac{(3\varphi - \sqrt{5})(c_2 - c_1)}{(3c_1 + 1)(3c_2 + 1)} = \frac{(3 - \sqrt{5})(c_2 - c_1)}{2(3c_1 + 1)(3c_2 + 1)} > 0.
+\end{gather*}
+For every $c > 1$, the arguments satisfy $1/4 < c/(3c + 1) < 1/3$ and $-1 < -(1 + 3\sqrt{5})/8 < -(\sqrt{5}\, c + \varphi)/(3c + 1) < -\sqrt{5}/3 < 0$, so strict decrease of $\arccos$ on $[-1, 1]$ yields strict decrease of both $\theta_5$ and $\theta_{600}$ on $(0, \infty)$ (\texttt{\#L490}, \texttt{\#L505}).
+
+At $s_* = \acosh(2 + \sqrt{5}) > 0$, we have $c_* = 2 + \sqrt{5}$ and $3c_* + 1 = 7 + 3\sqrt{5}$, giving
+\begin{align*}
+\frac{c_*}{3c_* + 1} &= \frac{2 + \sqrt{5}}{7 + 3\sqrt{5}} = \frac{\sqrt{5} - 1}{4} = \cos\!\left(\frac{2\pi}{5}\right), \\
+-\frac{\sqrt{5}\, c_* + \varphi}{3c_* + 1} &= -\frac{11 + 5\sqrt{5}}{2(7 + 3\sqrt{5})} = -\frac{1 + \sqrt{5}}{4} = \cos\!\left(\frac{4\pi}{5}\right).
+\end{align*}
+Since $2\pi/5, 4\pi/5 \in [0, \pi]$, we deduce $\theta_5(s_*) = 2\pi/5$ and $\theta_{600}(s_*) = 4\pi/5$, whence $2\,\theta_{600}(s_*) + \theta_5(s_*) = \theta_{600}(s_*) + 3\,\theta_5(s_*) = 5\,\theta_5(s_*) = 2\pi$. Uniqueness on $(0, \infty)$ holds for each of the three equations because $2\,\theta_{600} + \theta_5$, $\theta_{600} + 3\,\theta_5$, and $5\,\theta_5$ are strictly decreasing on $(0, \infty)$ (\texttt{\#L538}).
+\end{proof}
+
+Table~\ref{tab:invariants} records the exact and numerical geometric invariants at $s_*$. Since $\cosh(s_*/2) = \varphi$ and $\sinh(s_*/2) = \sqrt{\varphi}$, one has $\cosh s_* = 2\varphi^2 - 1 = 2\varphi + 1 = \varphi^3$ and $\sinh s_* = 2\varphi^{3/2}$. Moreover, $\sinh^2 R_{600}(s_*) = 2(\varphi + 1)\cdot 2\varphi = 4\varphi^3 = \sinh^2 s_*$, giving the exact coincidence $R_{600}(s_*) = s_*$, while the inradii satisfy $\sinh r_{600}(s_*) = \varphi^{3/2}$, $\sinh r_5(s_*) = (10\varphi + 5)^{-1/2}$, and $r_{600}(s_*) - r_5(s_*) = R_5(s_*)$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact hyperbolic invariants of $\{3,3,3\}$ and $\{3,3,5\}$ at the critical scale $s_*$.}\label{tab:invariants}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Invariant & Exact expression & Decimal value \\
+\midrule
+Golden ratio $\varphi$, $\varphi^{-1}$ & $(1 + \sqrt{5})/2$, $(\sqrt{5} - 1)/2$ & $1.61803399$, $0.61803399$ \\
+Critical edge $\cosh s_*$, $s_*$ & $2 + \sqrt{5} = \varphi^3$, $2\,\acosh(\varphi)$ & $4.23606798$, $2.12255012$ \\
+Critical $\sinh s_*$ & $2\varphi^{3/2}$ & $4.11634205$ \\
+5-cell circumradius $R_5(s_*)$ & $\acosh\bigl(\sqrt{(5 + 8\varphi)/5}\bigr)$ & $1.25373933$ \\
+5-cell inradius $r_5(s_*)$ & $\asinh\bigl((10\varphi + 5)^{-1/2}\bigr)$ & $0.21561242$ \\
+600-cell circumradius $R_{600}(s_*)$ & $s_* = \acosh(2 + \sqrt{5})$ & $2.12255012$ \\
+600-cell inradius $r_{600}(s_*)$ & $\acosh(\sqrt{2}\,\varphi) = \asinh(\varphi^{3/2})$ & $1.46935174$ \\
+$\theta_5(0^+)$, $\theta_5(s_*)$, $\theta_5(\infty)$ & $\arccos(1/4)$, $2\pi/5$, $\arccos(1/3)$ & $1.31811607$, $1.25663706$, $1.23095942$ \\
+$\theta_{600}(0^+)$, $\theta_{600}(s_*)$, $\theta_{600}(\infty)$ & $\arccos(-(1 + 3\sqrt{5})/8)$, $4\pi/5$, $\arccos(-\sqrt{5}/3)$ & $2.87067413$, $2.51327412$, $2.41186500$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exposed-edge characterization via the covering bound on \texorpdfstring{$\Vsx$}{V600}}\label{subsec:edges}
+
+\begin{lemma}[Exposed edges of regular hyperbolic 5-cells and 600-cells]\label{lem:edges}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For any regular hyperbolic 5-cell $P$ of edge length $s > 0$, $\mathrm{IsPolytopeEdge}(P, u, v)$ holds if and only if $u, v \in P$ and $u \ne v$ (in which case $\dH(u, v) = s$).
+\item For any regular hyperbolic 600-cell $P = \lift_{o, e, R}(\Vsx)$ of edge length $s > 0$ and any $\bar{u}, \bar{v} \in \Vsx$, setting $u = \lift_{o, e, R}(\bar{u})$ and $v = \lift_{o, e, R}(\bar{v})$, $\mathrm{IsPolytopeEdge}(P, u, v)$ holds if and only if $\bar{u} \cdot \bar{v} = \varphi/2$ (equivalently, $\dH(u, v) = s$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Necessity is immediate from the definition of \leandecl{IsPolytopeEdge}. For sufficiency, sum the three inward facet normals $n_w$ ($w \in P \setminus \{u, v\}$) of Proposition~\ref{prop:normals}(1); this vector vanishes on $u$ and $v$, is strictly positive on each $w \in P \setminus \{u, v\}$, and has Minkowski square $3 - 6c/(3c + 1) = (3c + 3)/(3c + 1) > 0$, so rescaling yields a unit spacelike exposing normal.
+
+(2) First observe the strict Euclidean covering bound: for every nonzero $m \in \mathbb{R}^4$, there exists $w \in \Vsx$ with $(m \cdot w)^2 > \frac{3}{4}|m|^2$. Indeed, sort the absolute coordinates $|m_{\sigma(0)}| \ge |m_{\sigma(1)}| \ge |m_{\sigma(2)}| \ge |m_{\sigma(3)}|$ ($\sigma \in S_4$) and test the matching-sign vectors in $\Vtf$ together with the matching-sign vectors in $\Vsn$: when $\sigma \in A_4$, applying the even permutations $\sigma$, $\sigma \circ (1\ 3\ 2)$, and $\sigma \circ (0\ 2\ 1)$ realizes the three quantities $\frac{1}{2}(\varphi|m_{\sigma(0)}| + \varphi^{-1}|m_{\sigma(1)}| + |m_{\sigma(2)}|)$, $\frac{1}{2}(\varphi|m_{\sigma(0)}| + |m_{\sigma(1)}| + \varphi^{-1}|m_{\sigma(3)}|)$, and $\frac{1}{2}(\varphi|m_{\sigma(1)}| + |m_{\sigma(0)}| + \varphi^{-1}|m_{\sigma(2)}|)$, and when $\sigma \notin A_4$, applying the even permutation $\sigma \circ (1\ 2)$ realizes $\frac{1}{2}(\varphi|m_{\sigma(0)}| + |m_{\sigma(1)}| + \varphi^{-1}|m_{\sigma(2)}|)$, which dominates all three (since $\varphi > 1 > \varphi^{-1}$). Taking the maximum with $|m_{\sigma(0)}|$ and $\frac{1}{2}\sum_{i=0}^3 |m_{\sigma(i)}|$ yields $\max_{w \in \Vsx} (m \cdot w) \ge \sqrt{(2 + 3\varphi)/8}\,|m| \approx 0.9256\,|m| > \frac{\sqrt{3}}{2}\,|m| \approx 0.8660\,|m|$ (with equality at the normalized facet centroids of $\Vsx$). Now suppose $n$ exposes $\{u, v\}$ in $P$. Decomposing $n$ along $o$ and $e$ yields $m \in \mathbb{R}^4 \setminus \{0\}$ and $M \in \mathbb{R}$ with $m \cdot \bar{u} = m \cdot \bar{v} = M$ and $m \cdot w < M$ for all $w \in \Vsx \setminus \{\bar{u}, \bar{v}\}$ (hence $M > 0$). By Cauchy-Schwarz, $M = m \cdot \frac{\bar{u} + \bar{v}}{2} \le |m|\sqrt{(1 + \bar{u} \cdot \bar{v})/2}$, whereas $3|m|^2 < 4 M^2$ forces $(1 + \bar{u} \cdot \bar{v})/2 > 3/4$, i.e., $\bar{u} \cdot \bar{v} > 1/2$. Across all distinct pairs in $\Vsx$, the only inner product exceeding $1/2$ is $\varphi/2$, so $\bar{u} \cdot \bar{v} = \varphi/2$. Conversely, when $\bar{u} \cdot \bar{v} = \varphi/2$, taking $m = (\bar{u} + \bar{v})/2$ gives $|m|^2 = (2 + \varphi)/4 > \varphi/2 \ge m \cdot w$ for all $w \in \Vsx \setminus \{\bar{u}, \bar{v}\}$, and $-(\sinh R)|m|^2 o - (\cosh R)\sum_{j=0}^3 m_j e_j$ has positive Minkowski square $|m|^2(1 + (1 - |m|^2)\sinh^2 R) > 0$ and exposes $\{u, v\}$.
+\end{proof}
+
+\section{Quaternionic Geometry of \texorpdfstring{$2I$, $2T$, $s\{3,4,3\}$}{2I, 2T, s\{3,4,3\}}, and the 25 Inscribed 24-Cells}\label{sec:quat}
+
+\subsection{The binary tetrahedral and binary icosahedral groups}\label{subsec:2I}
+
+Identify $\mathbb{R}^4$ with Hamilton's quaternion algebra $\mathbb{H}$ via $q = (q_0, q_1, q_2, q_3) = q_0 + q_1\mathbf{i} + q_2\mathbf{j} + q_3\mathbf{k}$, with standard product $q r$, conjugate $\bar{q} = (q_0, -q_1, -q_2, -q_3)$, identity $1 = (1, 0, 0, 0)$, and Euclidean inner product $q \cdot r = \sum_{i=0}^3 q_i r_i$ (\leandecl{euclidDot}, \texttt{\#L149}), satisfying $(p q) \cdot (p r) = (q p) \cdot (r p) = (p \cdot p)(q \cdot r)$ and $\bar{q}\, q = q\,\bar{q} = 1$ for $|q| = 1$. Following Coxeter~\cite{Cox73,Cox85}:
+\begin{itemize}[leftmargin=2em]
+\item $\Vtf$ consists of the $8$ signed coordinate vectors $\pm 1, \pm\mathbf{i}, \pm\mathbf{j}, \pm\mathbf{k}$ and the $16$ half-integer vectors $(\pm 1/2, \pm 1/2, \pm 1/2, \pm 1/2)$ (total $24$); it is closed under multiplication and conjugation (for two half-integer elements $a/2, b/2$ with $a_i, b_i \in \{\pm 1\}$, using $a_i b_j \equiv a_i + b_j - 1 \pmod{4}$ shows that all four numerators of $4(a/2)(b/2)$ are even and congruent modulo $4$, hence lie in $\{0, \pm 4\}$ or $\{\pm 2\}$) and forms the binary tetrahedral group $2T$.
+\item $\Vsn$ consists of the $12 \times 8 = 96$ vectors obtained by even permutations $\sigma \in A_4$ of $(\pm\varphi/2, \pm\varphi^{-1}/2, \pm 1/2, 0)$.
+\item $\Vsx = \Vtf \sqcup \Vsn$ has $24 + 96 = 120$ unit vectors and forms the binary icosahedral group $2I$.
+\end{itemize}
+
+Introduce the order-5 unit quaternion $g_5$ and the adjacent order-10 unit quaternion $g_{10}$:
+\[
+g_5 = \left(\frac{\varphi^{-1}}{2},\, \frac{1}{2},\, \frac{\varphi}{2},\, 0\right) \in \Vsn, \qquad g_{10} = \left(\frac{\varphi}{2},\, \frac{\varphi^{-1}}{2},\, \frac{1}{2},\, 0\right) \in \Vsn.
+\]
+Explicitly, $g_5^0 = 1$, $g_5^1 = g_5$, $g_5^2 = (-\varphi/2, \varphi^{-1}/2, 1/2, 0)$, $g_5^3 = (-\varphi/2, -\varphi^{-1}/2, -1/2, 0) = -g_{10}$, and $g_5^4 = \bar{g}_5 = (\varphi^{-1}/2, -1/2, -\varphi/2, 0)$, with $g_5^{a + b} = g_5^a g_5^b$ for all $a, b \in \mathbb{Z}/5\mathbb{Z}$. Both $\{g_5^a\,\Vtf\}_{a \in \mathbb{Z}/5\mathbb{Z}}$ and $\{\Vtf\,g_5^b\}_{b \in \mathbb{Z}/5\mathbb{Z}}$ partition $\Vsx$ into five 24-element cosets.
+
+\subsection{Classification of inscribed 24-cells and 5-colorings of \texorpdfstring{$\{3,3,5\}$}{\{3,3,5\}}}\label{subsec:grid}
+
+Recall that $C \subseteq \Vsx$ is an inscribed 24-cell (\leandecl{IsInscribed24Cell}, \texttt{\#L161}) if $C = f(\Vtf)$ for an inner-product-preserving map $f : \mathbb{R}^4 \to \mathbb{R}^4$. For $a, b \in \mathbb{Z}/5\mathbb{Z}$, set
+\[
+C_{a, b} = g_5^a\,\Vtf\,g_5^b = \{g_5^a\, t\, g_5^b : t \in \Vtf\} \subset \Vsx.
+\]
+Each $C_{a, b}$ is an inscribed 24-cell of cardinality $24$, closed under negation, with $1 \in C_{a, b}$ if and only if $a + b = 0$ (since $g_5^a t g_5^b = 1$ gives $t = g_5^{-a - b} \in \Vtf$, forcing $a + b = 0$).
+
+\begin{proposition}[The $5 \times 5$ grid of inscribed 24-cells; \texttt{\#L1914}]\label{prop:grid}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For $a_1, b_1, a_2, b_2 \in \mathbb{Z}/5\mathbb{Z}$, $C_{a_1, b_1}$ and $C_{a_2, b_2}$ are disjoint if and only if either ($a_1 = a_2$ and $b_1 \ne b_2$) or ($a_1 \ne a_2$ and $b_1 = b_2$). Consequently, the map $(a, b) \mapsto C_{a, b}$ injects $(\mathbb{Z}/5\mathbb{Z})^2$ into the set of inscribed 24-cells.
+\item Every inscribed 24-cell $C \subseteq \Vsx$ equals $C_{a, b}$ for a unique $(a, b) \in (\mathbb{Z}/5\mathbb{Z})^2$; hence there are exactly $25$ inscribed 24-cells in $\Vsx$.
+\item The partitions of $\Vsx$ into pairwise disjoint inscribed 24-cells are precisely the five row families $\mathcal{R}_a = \{C_{a, b} : b \in \mathbb{Z}/5\mathbb{Z}\}$ and the five column families $\mathcal{K}_b = \{C_{a, b} : a \in \mathbb{Z}/5\mathbb{Z}\}$, giving exactly $10$ such partitions.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) When $a_1 = a_2$ and $b_1 \ne b_2$, left-cancelling $g_5^{a_1}$ reduces disjointness to the right-coset partition $\{\Vtf\,g_5^b\}$; similarly when $b_1 = b_2$ and $a_1 \ne a_2$. Conversely, suppose $c = a_2 - a_1 \ne 0$ and $d = b_1 - b_2 \ne 0$, and let $P(c, d)$ be the existence of $t_1, t_2 \in \Vtf$ with $t_1\, g_5^d = g_5^c\, t_2$. Clearly $P(k, k)$ holds for all $k$ ($t_1 = t_2 = 1$). Because $\mathbf{k}\, g_5\,\bar{\mathbf{k}} = \bar{g}_5 = g_5^{-1}$ with $\mathbf{k} \in \Vtf$, conjugating $t_1$ or $t_2$ by $\mathbf{k}$ shows $P(c, d) \implies P(-c, d)$ and $P(c, d) \implies P(c, -d)$, while quaternion conjugation gives $P(c, d) \implies P(d, c)$. In addition, $P(2, 1)$ holds via the explicit witness $t_1 = \mathbf{i} \in \Vtf$ and $t_2 = (1/2, -1/2, 1/2, -1/2) \in \Vtf$, since $\mathbf{i}\, g_5 = (-1/2, \varphi^{-1}/2, 0, \varphi/2) = g_5^2\, t_2$. Under $(c, d) \mapsto (\pm c, \pm d)$ and $(c, d) \mapsto (d, c)$, the diagonal pairs $P(k, k)$ and $P(2, 1)$ exhaust all $16$ pairs in $((\mathbb{Z}/5\mathbb{Z})^\times)^2$. Solving $t_1\, g_5^{b_1 - b_2} = g_5^{a_2 - a_1}\, t_2$ gives $g_5^{a_1} t_1 g_5^{b_1} = g_5^{a_2} t_2 g_5^{b_2} \in C_{a_1, b_1} \cap C_{a_2, b_2}$. Distinctness of all $25$ cells follows: if $(a_1, b_1) \ne (a_2, b_2)$, say $a_1 \ne a_2$, pick $b_3 \notin \{b_1, b_2\}$; then $C_{a_1, b_3}$ is disjoint from $C_{a_1, b_1}$ but meets $C_{a_2, b_2}$.
+
+(2) Given any inscribed 24-cell $C = f(\Vtf) \subseteq \Vsx$, the point $p = f(1)$ lies in $\Vsx$, so $C' = \bar{p}\, C$ is an inscribed 24-cell containing $1$. The 8-vertex cubic shell $\{u \in C' : u_0 = 1/2\} = f'(\{t \in \Vtf : t_0 = 1/2\})$ is an inscribed cube of the 20-vertex regular dodecahedron $\{u \in \Vsx : u_0 = 1/2\}$, and enumerating the five inscribed cubes of that dodecahedron identifies it with $\{u \in C_{a, -a} : u_0 = 1/2\}$ for a unique $a \in \mathbb{Z}/5\mathbb{Z}$; linearity of $f'$ on its 4-dimensional span forces $C' = C_{a, -a}$. Writing $p = g_5^r t_0$ ($t_0 \in \Vtf$) and using the left action of $2I$ on the five left cosets yields $C = p\, C_{a, -a} = C_{r', -a}$.
+
+(3) By (1), any family of pairwise disjoint inscribed 24-cells of size at least $2$ is contained in a single row $\mathcal{R}_a$ or a single column $\mathcal{K}_b$; if its union is all $120 = 5 \times 24$ vertices of $\Vsx$, it must equal that entire row or column, and $|\mathcal{R}_a \cap \mathcal{K}_b| = |\{C_{a, b}\}| = 1 < 5$ distinguishes all $10$ partitions.
+\end{proof}
+
+For $0 \le k \le 5$, setting $U = \bigcup_{b=0}^{k-1} C_{0, b}$ gives a disjoint union of $k$ inscribed 24-cells (\leandecl{IsDisjoint24CellUnion}, \texttt{\#L166}) with $|\Vsx \setminus U| = 120 - 24 k$. Furthermore, the 12-vertex icosahedral link $I(1) = \{u \in \Vsx : u_0 = \varphi/2\}$ consists of the $12$ even permutations of $(\varphi/2, \pm\varphi^{-1}/2, \pm 1/2, 0)$ fixing $0$, misses $C_{0, 0} = \Vtf$, and splits across the remaining four row cells $C_{0, 1}, C_{0, 2}, C_{0, 3}, C_{0, 4}$ into four 3-vertex mutual-$1/2$ cliques. Since no two distinct elements of any inscribed 24-cell have inner product $\varphi/2$ (as inner products in $\Vtf$ belong to $\{-1, -1/2, 0, 1/2, 1\}$), assigning each $u \in I(1)$ to its unique index $b \in \{1, 2, 3, 4\}$ yields an equitable proper 4-coloring of $I(1)$. This proves the first part of Theorem~\ref{thm:corona} (\texttt{\#L1914}).
+
+Finally, every orientation-preserving map $q \mapsto p_1 q p_2$ ($p_1, p_2 \in \Vsx$) and every orientation-reversing map $q \mapsto p_1 \bar{q} p_2$ preserves $\Vsx$, inner products, tetrahedral facets, $\delta_v(K)$, and the $25$ inscribed 24-cells. These automorphisms act transitively on vertices, edges ($u \cdot v = \varphi/2$), triangular faces, and tetrahedral facets of $\Vsx$: left multiplication moves any $v_0$ to $1$, conjugation by a suitable element of $\Vtf$ moves any $v_1 \in I(1)$ to $g_{10}$, and conjugation by a power of $g_{10}$ fixes $(1, g_{10})$ while cycling the 5-vertex common-neighbor pentagon of $(1, g_{10})$ transitively.
+
+\section{Vertex-Star Duality and the Sharp \texorpdfstring{$5, 5, 1, 0$}{5, 5, 1, 0} Corona Threshold}\label{sec:corona}
+
+\subsection{The tetrahedral dual map and the pentagonal edge link}\label{subsec:dual}
+
+For $K = \{v, w_1, w_2, w_3\} \in \mathcal{F}_3(\Vsx)$, the dual vector $\delta_v(K) = \varphi^{-1}(w_1 + w_2 + w_3) - v$ (\leandecl{tetDual}, \texttt{\#L208}) is orthogonally equivariant ($\delta_{f(v)}(f(K)) = f(\delta_v(K))$ for every $f \in \mathrm{O}(4)$) and satisfies
+\[
+|\delta_v(K)|^2 = 1, \qquad \delta_v(K) \cdot v = \frac{1}{2}, \qquad \delta_v(K) \cdot w_i = \frac{\varphi}{2} \quad (i = 1, 2, 3), \qquad \delta_v(K) \in \Vsx.
+\]
+Moreover, for any triangular face $\{w_1, w_2, w_3\} \subset \Vsx$ of pairwise inner products $\varphi/2$, there are precisely two elements of $\Vsx$ having inner product $\varphi/2$ with each of $w_1, w_2, w_3$, namely $v$ and $\delta_v(K)$ (the opposite vertices of the two tetrahedral facets of $\Vsx$ sharing $\{w_1, w_2, w_3\}$).
+
+Around the standard edge $(1, g_{10})$, the common neighbors $\{w \in \Vsx : w_0 = w \cdot g_{10} = \varphi/2\}$ form the cyclic 5-vertex pentagon $(p_k)_{k \in \mathbb{Z}/5\mathbb{Z}}$ given by
+\begin{gather*}
+p_0 = \left(\frac{\varphi}{2}, -\frac{\varphi^{-1}}{2}, \frac{1}{2}, 0\right), \quad p_1 = \left(\frac{\varphi}{2}, 0, \frac{\varphi^{-1}}{2}, \frac{1}{2}\right), \quad p_2 = \left(\frac{\varphi}{2}, \frac{1}{2}, 0, \frac{\varphi^{-1}}{2}\right), \\
+p_3 = \left(\frac{\varphi}{2}, \frac{1}{2}, 0, -\frac{\varphi^{-1}}{2}\right), \quad p_4 = \left(\frac{\varphi}{2}, 0, \frac{\varphi^{-1}}{2}, -\frac{1}{2}\right),
+\end{gather*}
+satisfying $p_k \cdot p_{k + 1} = \varphi/2$ and $p_k \cdot p_{k + 2} = 1/2$. Hence the tetrahedral facets of $\Vsx$ containing $\{1, g_{10}\}$ are precisely the five facets $T_k = \{1, g_{10}, p_k, p_{k + 1}\}$ ($k \in \mathbb{Z}/5\mathbb{Z}$). Conjugation $\gamma(q) = g_{10}\, q\,\bar{g}_{10}$ fixes $1$ and $g_{10}$, maps $p_k \mapsto p_{k + 1}$ and $T_k \mapsto T_{k + 1}$, and (since $g_{10} = -g_5^3$) acts on the $5 \times 5$ grid of inscribed 24-cells by
+\[
+\gamma(C_{a, b}) = C_{a + 3, b - 3}.
+\]
+
+\subsection{Proof of the \texorpdfstring{$5, 5, 1, 0$}{5, 5, 1, 0} threshold}\label{subsec:threshold}
+
+To prove \leandecl{sixHundredCell\_corona\_threshold} (\texttt{\#L3861}), we establish the four clique counts listed in Table~\ref{tab:corona}. By flag-transitivity of $\mathrm{Aut}(\Vsx)$ (Section~\ref{subsec:grid}), each count reduces to the corresponding standard clique in the flag $\{1\} \subset \{1, g_{10}\} \subset \{1, g_{10}, p_0\} \subset \{1, g_{10}, p_0, p_1\}$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact count of compatible inscribed-24-cell assignments on $r$-cliques of $\{3,3,5\}$.}\label{tab:corona}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+$r$ & Standard clique $Q$ & Count & Complete set of compatible assignments \\
+\midrule
+$1$ & $\{1\}$ & $5$ & $C_{a, -a}$ ($a \in \mathbb{Z}/5\mathbb{Z}$) \\
+$2$ & $\{1, g_{10}\}$ & $5$ & $(C_{3a, -3a}, C_{3a + 4, -3a - 1})$ ($a \in \mathbb{Z}/5\mathbb{Z}$) \\
+$3$ & $\{1, g_{10}, p_0\}$ & $1$ & $(C_{0, 0}, C_{4, 4}, C_{2, 2})$ \\
+$4$ & $\{1, g_{10}, p_0, p_1\}$ & $0$ & empty \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Vertices ($r = 1$, count $= 5$)}
+By Proposition~\ref{prop:grid}, the inscribed 24-cells containing $1$ are precisely the five distinct cells $C_{a, -a}$ ($a \in \mathbb{Z}/5\mathbb{Z}$).
+
+\subsubsection*{Edges ($r = 2$, count $= 5$)}
+Evaluating $\delta_1(T_k) = \varphi^{-1}(g_{10} + p_k + p_{k + 1}) - 1$ for $k \in \mathbb{Z}/5\mathbb{Z}$ shows that $\delta_1(T_k) \in C_{0, 0} = \Vtf$ if and only if $k \in \{1, 3\}$ (giving $(1/2, 1/2, 1/2, 1/2)$ for $k = 1$ and $(1/2, 1/2, 1/2, -1/2)$ for $k = 3$, while $k \in \{0, 2, 4\}$ belong to $\Vsn$). Applying $\gamma^a$ ($a \in \mathbb{Z}/5\mathbb{Z}$) gives
+\[
+\{k \in \mathbb{Z}/5\mathbb{Z} : \delta_1(T_k) \in C_{3a, -3a}\} = \{a + 1,\, a + 3\}.
+\]
+The five inscribed 24-cells containing $g_{10} = -g_5^3$ are $C_{b + 3, -b}$ ($b \in \mathbb{Z}/5\mathbb{Z}$), reindexed as $C_{3a' + 4, -3a' - 1}$ ($a' \in \mathbb{Z}/5\mathbb{Z}$, setting $b = 3a' + 1$). Direct evaluation at $a' = 0$ (the cell $C_{4, 4} \ni g_{10}$) gives $\{k \in \mathbb{Z}/5\mathbb{Z} : \delta_{g_{10}}(T_k) \in C_{4, 4}\} = \{1, 3\}$, so applying $\gamma^{a'}$ gives
+\[
+\{k \in \mathbb{Z}/5\mathbb{Z} : \delta_{g_{10}}(T_k) \in C_{3a' + 4, -3a' - 1}\} = \{a' + 1,\, a' + 3\}.
+\]
+Because the five 2-element sets $\{a + 1, a + 3\} \subset \mathbb{Z}/5\mathbb{Z}$ are pairwise distinct (their unique midpoint is $a + 2$), $(C_{3a, -3a}, C_{3a' + 4, -3a' - 1})$ is edge-compatible on $(1, g_{10})$ if and only if $a = a'$. Hence there are exactly $5$ compatible pairs on $(1, g_{10})$.
+
+\subsubsection*{Triangles ($r = 3$, count $= 1$)}
+On $Q = \{1, g_{10}, p_0\}$, consider the unit quaternions
+\[
+u_3 = \left(-\frac{1}{2}, -\frac{\varphi^{-1}}{2}, 0, -\frac{\varphi}{2}\right) \in \Vsx, \qquad v_3 = \left(-\frac{1}{2}, -\frac{\varphi^{-1}}{2}, 0, \frac{\varphi}{2}\right) \in \Vsx.
+\]
+The orthogonal transformation $\tau(q) = u_3\, q\, v_3$ preserves $\Vsx$, cycles the triangle $1 \mapsto g_{10} \mapsto p_0 \mapsto 1$, and satisfies $\tau(C_{0, 0}) = C_{4, 4}$, $\tau(C_{4, 4}) = C_{2, 2}$, and $\tau(C_{2, 2}) = C_{0, 0}$. Since $(C_{0, 0}, C_{4, 4})$ is edge-compatible on $(1, g_{10})$ (taking $a = 0$), applying $\tau$ and $\tau^2$ gives edge-compatibility of $(C_{4, 4}, C_{2, 2})$ on $(g_{10}, p_0)$ and of $(C_{2, 2}, C_{0, 0})$ on $(p_0, 1)$, so $(C_{0, 0}, C_{4, 4}, C_{2, 2})$ is compatible across all three edges of $Q$.
+
+Conversely, let $(C_1, C_{g_{10}}, C_{p_0})$ be any compatible triple on $Q$. By the edge classification on $(1, g_{10})$, $(C_1, C_{g_{10}}) = (C_{3a, -3a}, C_{3a + 4, -3a - 1})$ for a unique $a \in \mathbb{Z}/5\mathbb{Z}$. Likewise, transporting the edge classification along $\tau$ and $\tau^2$ forces $C_{p_0}$ to be uniquely determined both by $C_{g_{10}}$ along $(g_{10}, p_0)$ and by $C_1$ along $(p_0, 1)$. For each $a \in \{1, 2, 3, 4\}$, the two shared facets $T_0 = \{1, g_{10}, p_0, p_1\}$ and $T_4 = \{1, g_{10}, p_4, p_0\}$ already separate the images: for $a \in \{2, 4\}$ one has $0 \in \{a + 1, a + 3\}$ whereas for $a \in \{1, 3\}$ one has $4 \in \{a + 1, a + 3\}$, and comparing the resulting memberships $\delta_{p_0}(T_0), \delta_{p_0}(T_4) \in C_{p_0}$ across the five cells containing $p_0$ leaves $a = 0$ as the unique solution, forcing $(C_1, C_{g_{10}}, C_{p_0}) = (C_{0, 0}, C_{4, 4}, C_{2, 2})$. (Note also that the reflection $(q_0, q_1, q_2, q_3) \mapsto (q_0, q_1, q_2, -q_3)$ fixes $1, g_{10}, p_0$ pointwise and preserves $C_{0, 0}, C_{4, 4}, C_{2, 2}$.)
+
+\subsubsection*{Tetrahedra ($r = 4$, count $= 0$)}
+Suppose $K_0 = T_0 = \{1, g_{10}, p_0, p_1\}$ admits a predicate $X$ and inscribed 24-cells $C_v \ni v$ ($v \in K_0$) with $X(K) \iff \delta_v(K) \in C_v$ for all $v \in K_0$ and all $K \in \mathcal{F}_3(\Vsx)$ containing $v$. Restricting to the face $\{1, g_{10}, p_0\}$ yields $C_1 = C_{0, 0}$ by uniqueness for $r = 3$. On the other hand, the rotation $\gamma(q) = g_{10}\, q\,\bar{g}_{10}$ carries $\{1, g_{10}, p_0\}$ onto $\{1, g_{10}, p_1\}$ while fixing $1$, so restricting to $\{1, g_{10}, p_1\}$ and applying uniqueness for $r = 3$ yields $C_1 = \gamma(C_{0, 0}) = C_{3, 2}$. By Proposition~\ref{prop:grid}(1), $C_{0, 0} \ne C_{3, 2}$, a contradiction. This completes the proof of Theorem~\ref{thm:corona}.
+
+\section{Uniformity-Free Nonexistence of a 5-Cell-600-Cell Honeycomb}\label{sec:nonexist}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonexist}]
+Suppose for contradiction that $\mathcal{T}$ is a convex honeycomb of $\mathbb{H}^4$ such that every $P \in \mathcal{T}$ is a regular hyperbolic 5-cell or regular hyperbolic 600-cell of some edge length $s_P > 0$, and every $v \in V(\mathcal{T})$ admits an orthonormal frame $e^{(v)}$ of $T_v \mathbb{H}^4$ and $R_v > 0$ with $\{y : \exists P \in \mathcal{T},\ \mathrm{IsPolytopeEdge}(P, v, y)\} = \lift_{v, e^{(v)}, R_v}(\Vsn)$.
+
+\emph{Step 1 (Every edge length and vertex-figure radius equals $s_*$).} Fix any $v \in V(\mathcal{T})$. Every cell $P \in \mathcal{T}$ containing $v$ contains at least one exposed edge $(v, y)$ (by Lemma~\ref{lem:edges}), for which $s_P = \dH(v, y) = R_v$. Write $s = R_v$ and $\Phi_v(u) = \lift_{v, e^{(v)}, s}(u)$. In any incident cell $P \ni v$ (whether a 5-cell or a 600-cell), there exist two exposed-edge neighbors $y_1 = \Phi_v(u_1)$ and $y_2 = \Phi_v(u_2)$ of $v$ in $P$ ($u_1, u_2 \in \Vsn$ distinct) with $\dH(y_1, y_2) = s$ (any two of the four other vertices if $P$ is a 5-cell, and any edge of the 12-vertex icosahedral link of $v$ in $P$ if $P$ is a 600-cell). Expanding $-\langle \Phi_v(u_1), \Phi_v(u_2) \rangle = \cosh s$ gives
+\[
+u_1 \cdot u_2 = \frac{\cosh s}{\cosh s + 1} \in \left(\frac{1}{2},\, 1\right).
+\]
+Because the only inner product of distinct vectors in $\Vsn \subset \Vsx$ lying strictly in $(1/2, 1)$ is $\varphi/2$, we obtain $\cosh s / (\cosh s + 1) = \varphi/2$, hence $\cosh s = \varphi/(2 - \varphi) = \varphi^3 = 2 + \sqrt{5}$ and $s = s_*$. Thus $R_v = s_*$ for all $v \in V(\mathcal{T})$ and $s_P = s_*$ for all $P \in \mathcal{T}$ (matching the unique holonomy scale of Theorem~\ref{thm:dihedral}).
+
+\emph{Step 2 (Correspondence between missing 24-cell directions and incident 600-cells).} Fix $v \in V(\mathcal{T})$ and write $\Phi_v(u) = \lift_{v, e^{(v)}, s_*}(u)$, so the edge neighbors of $v$ are $\Phi_v(\Vsn)$ and the missing directions in $\Vsx$ are $\Vtf$.
+
+First, let $P \in \mathcal{T}$ be any incident regular 600-cell containing $v$. Since $s_P = s_*$, its circumradius is $R_{600}(s_*) = s_*$, so its center takes the form $o_P = \Phi_v(d)$ for a unique unit vector $d \in S^3$. By Lemma~\ref{lem:edges}(2), the $12$ exposed-edge neighbors of $v$ in $P$ take the form $\Phi_v(L_P)$ where $L_P \subset \Vsn$ has size $12$, every $u \in L_P$ satisfies $\dH(o_P, \Phi_v(u)) = s_*$ and hence $u \cdot d = \varphi/2$, and $L_P$ carries the metric of a regular icosahedron ($30$ pairs of dot $\varphi/2$, $30$ pairs of dot $1/2$, $6$ antipodal pairs of dot $\varphi^{-1}/2$). Summing the $12$ vertices gives $\sum_{u \in L_P} u = 6\varphi\, d$, and classifying 12-vertex icosahedral cliques inside $\Vsx$ proves $d \in \Vsx$. Moreover, $d \notin \Vsn$: otherwise $o_P = \Phi_v(d)$ would be a vertex of some cell $Q \in \mathcal{T}$ sharing an exposed edge with $v$, contradicting interior-disjointness and face-to-face intersection because $o_P$ lies in the open hyperbolic ball of radius $r_{600}(s_*) > 0$ inside $\intH(\convH(P))$ and outside $P$. Therefore $d \in \Vsx \setminus \Vsn = \Vtf$ and $L_P = I(d) := \{u \in \Vsx : u \cdot d = \varphi/2\} \subset \Vsn$.
+
+Second, for every $d \in \Vtf$, consider the geodesic ray $\gamma_d(t) = \lift_{v, e^{(v)}, t}(d)$ for small $t > 0$. By local finiteness of $\mathcal{T}$ at $v$ and closedness of finite-vertex hulls, some cell $P \in \mathcal{T}$ contains $\gamma_d(t_n)$ along a sequence $t_n \downarrow 0$, forcing $v \in P$ and putting $d$ in the nonnegative tangent cone at $v$ spanned by the other vertices of $P$. If $P$ were a regular 5-cell of edge length $s_*$, then $P = \{v\} \cup \Phi_v(K)$ for a 4-clique $K \subset \Vsn$ with mutual dot $\varphi/2$, and $d = \sum_{u \in K} \lambda_u u$ ($\lambda_u \ge 0$). Since $d \notin K$, every $u \in K$ has $u \cdot d \le \varphi/2$, giving $1 = d \cdot \sum_{u \in K} \lambda_u u \le \frac{\varphi}{2}\Lambda$ with $\Lambda = \sum_{u \in K} \lambda_u$, while $1 = \bigl|\sum_{u \in K} \lambda_u u\bigr|^2 \ge \frac{2 + 3\varphi}{8}\Lambda^2$, which implies $\frac{2 + 3\varphi}{8} \le \frac{\varphi^2}{4} = \frac{2 + 2\varphi}{8}$, contradicting $\varphi > 0$. Thus $P$ is a regular 600-cell containing $v$ with center $\Phi_v(d')$ for some $d' \in \Vtf$. Every non-center vertex of $P$ translates to a tangent direction with $d'$-inner product at least $\varphi/2$, forcing $d \cdot d' \ge \varphi/2 > 1/2$ and hence $d' = d$. Moreover, $P$ contains the entire canonical 600-cell determined by $v$, $o_P = \Phi_v(d)$, and $\Phi_v(I(d))$ (whose orientation is uniquely fixed by $I(d)$), so $P$ is the unique incident 600-cell centered at $\Phi_v(d)$.
+
+\emph{Step 3 (Tetrahedral corona around a single 600-cell).} Because $\mathcal{T}$ is nonempty, pick $v_* \in V(\mathcal{T})$ and $1 \in \Vtf$; Step~2 produces a regular 600-cell $P_0 = \lift_{o_0, e^{(0)}, s_*}(\Vsx) \in \mathcal{T}$. Write $\Psi(u) = \lift_{o_0, e^{(0)}, s_*}(u)$ for $u \in \Vsx$, and for each $u \in \Vsx$ define the canonical isometric tangent embedding $E_u : \mathbb{R}^4 \to T_{\Psi(u)}\mathbb{H}^4$ by
+\begin{equation}\label{eq:Eu}
+E_u(z) = -(\sinh s_*)(u \cdot z)\, o_0 + \sum_{j=0}^3 \bigl(z_j - (\cosh s_* + 1)(u \cdot z)\, u_j\bigr)\, e^{(0)}_j,
+\end{equation}
+which determines an orthonormal tangent frame at $\Psi(u)$ satisfying $\langle E_u(z_1), E_u(z_2) \rangle = z_1 \cdot z_2$. Using $\cosh s_* = \varphi^3 = 2\varphi + 1$ and $\sinh^2 s_* = 4\varphi^3$, exponential-map lifting $\Lambda_u(z) := (\cosh s_*)\Psi(u) + (\sinh s_*) E_u(z)$ obeys three identities:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $\Lambda_u(u) = o_0$;
+\item $\Lambda_u(w) = \Psi(w)$ for every $w \in I(u)$ ($u \cdot w = \varphi/2$);
+\item for every $K \in \mathcal{F}_3(\Vsx)$ containing $u$, since $u \cdot \delta_u(K) = 1/2$ and $\delta_u(K) + \varphi u = \varphi^{-1}\sum_{y \in K} y$,
+\begin{equation}\label{eq:oK}
+\Lambda_u(\delta_u(K)) = (4\varphi + 3)\, o_0 + \varphi^{-1}(\sinh s_*) \sum_{y \in K} \sum_{j=0}^3 y_j e^{(0)}_j =: o'_K,
+\end{equation}
+which depends only on the facet $K$ and not on the chosen vertex $u \in K$ (it is the reflection of $o_0$ across the supporting hyperplane of $\Psi(K)$).
+\end{enumerate}
+
+At each vertex $\Psi(u)$ ($u \in \Vsx$), transition from $e^{(\Psi(u))}$ to the orthonormal frame $E_u$ gives an orthogonal map $A_u \in \mathrm{O}(4)$ such that the honeycomb edge neighbors of $\Psi(u)$ are $\Lambda_u(A_u(\Vsn))$. Define $C_u = A_u(\Vtf)$. Because $P_0 \ni \Psi(u)$ has center $o_0 = \Lambda_u(u)$ and link $\Psi(I(u)) = \Lambda_u(I(u))$, Step~2 implies $u \in C_u$ and $I(u) = \{z \in A_u(\Vsx) : z \cdot u = \varphi/2\}$. Since $u$ and the 12-vertex icosahedron $I(u)$ generate $\Vsx$ rigidly under $\mathrm{O}(4)$ (every point of $A_u(\Vsx)$ is uniquely determined by its inner products with $u$ and a spanning triple in $I(u)$), we have $A_u(\Vsx) = \Vsx$, so $C_u$ is an inscribed 24-cell of $\Vsx$ containing $u$.
+
+Define $X(K)$ for $K \in \mathcal{F}_3(\Vsx)$ to hold if and only if there exists a regular 600-cell $Q \in \mathcal{T}$ with $Q \ne P_0$ and $\Psi(K) \subseteq Q$. Fix any $K \in \mathcal{F}_3(\Vsx)$ and $u \in K$:
+\begin{itemize}[leftmargin=2em]
+\item If $\delta_u(K) \in C_u$, Step~2 at $\Psi(u)$ yields a regular 600-cell $Q \in \mathcal{T}$ containing $\Psi(u)$ with center $\Lambda_u(\delta_u(K)) = o'_K \ne o_0$ (so $Q \ne P_0$) and link $\Lambda_u(I(\delta_u(K)))$; for every $w \in K \setminus \{u\}$, $w \cdot \delta_u(K) = \varphi/2$ puts $w \in I(\delta_u(K))$ and hence $\Psi(w) = \Lambda_u(w) \in Q$, proving $X(K)$.
+\item If $X(K)$ holds via $Q \ne P_0$ with $\Psi(K) \subseteq Q$, Step~2 at $\Psi(u)$ gives $d \in C_u$ such that $Q$ has center $\Lambda_u(d)$ and $w \cdot d = \varphi/2$ for all $w \in K \setminus \{u\}$. The only two elements of $\Vsx$ at inner product $\varphi/2$ with all three points of $K \setminus \{u\}$ are $u$ and $\delta_u(K)$ (Section~\ref{subsec:dual}); $d = u$ would give $o_Q = o_0$ and $Q = P_0$ by uniqueness in Step~2, so $d = \delta_u(K)$ and $\delta_u(K) \in C_u$.
+\end{itemize}
+Thus $X(K) \iff \delta_u(K) \in C_u$ holds for every $K \in \mathcal{F}_3(\Vsx)$ and every $u \in K$, contradicting the $r = 4$ clause of Theorem~\ref{thm:corona} on any single $K_0 \in \mathcal{F}_3(\Vsx)$. This gives the general nonexistence theorem (\leandecl{not\_exists\_fiveCell\_sixHundredCell\_honeycomb}, \texttt{\#L5403}), and dropping vertex-transitivity immediately yields \leandecl{not\_mathoverflow\_437153} (\texttt{\#L5636}).
+\end{proof}
+
+\section{Explicit Arithmetic Construction of \texorpdfstring{$\{3,3,3,5\}$}{\{3,3,3,5\}} over \texorpdfstring{$\mathbb{Z}[\varphi]$}{Z[phi]}}\label{sec:coxeter}
+
+We now prove Theorem~\ref{thm:exist3335} (\leandecl{exists\_order\_five\_five\_cell\_honeycomb}, \texttt{\#L7056}) by constructing a Dirichlet-Voronoi realization of $\{3,3,3,5\}$ from the compact hyperbolic Coxeter group $[3,3,3,5]$~\cite{Cox56,Hum90,Vin85}.
+
+\subsection{Root system, \texorpdfstring{$\mathbb{Z}[\varphi]$}{Z[phi]}-integral inverse Gram matrix, and Galois positivity}\label{subsec:roots}
+
+Represent elements of $\mathbb{Z}[\varphi]$ as integer pairs $z = (a, b) \in \mathbb{Z}^2$ with ring multiplication $(a_1, b_1)(a_2, b_2) = (a_1 a_2 + b_1 b_2,\, a_1 b_2 + b_1 a_2 + b_1 b_2)$, real embedding $\iota(a, b) = a + b\varphi$, and Galois-conjugate embedding $\bar{\iota}(a, b) = a + b(1 - \varphi) = a - b\varphi^{-1}$. Define the five unit spacelike simple roots in $\mathbb{R}^5$:
+\begin{gather*}
+r_0 = (-\sqrt{\varphi},\, \varphi,\, 0,\, 0,\, 0), \qquad r_1 = \left(0,\, -\frac{\varphi^{-1}}{2},\, 0,\, \frac{1}{2},\, -\frac{\varphi}{2}\right), \qquad r_2 = (0,\, 0,\, 0,\, -1,\, 0), \\
+r_3 = \left(0,\, 0,\, -\frac{\varphi}{2},\, \frac{1}{2},\, \frac{\varphi^{-1}}{2}\right), \qquad r_4 = (0,\, 0,\, 1,\, 0,\, 0).
+\end{gather*}
+The doubled Gram matrix $G_2 = (2\langle r_i, r_j \rangle)_{0 \le i, j \le 4}$ realizes the Coxeter diagram $[3,3,3,5]$ (since $2\cos(\pi/3) = 1$ and $2\cos(\pi/5) = \varphi$), and the exact inverse $G^{-1}$ of $G = \frac{1}{2} G_2$ has entries in $\mathbb{Z}[\varphi]$:
+\[
+G_2 = \begin{pmatrix}
+2 & -1 & 0 & 0 & 0 \\
+-1 & 2 & -1 & 0 & 0 \\
+0 & -1 & 2 & -1 & 0 \\
+0 & 0 & -1 & 2 & -\varphi \\
+0 & 0 & 0 & -\varphi & 2
+\end{pmatrix},
+\]
+\[
+G^{-1} = \begin{pmatrix}
+1 - \varphi & -2\varphi & -1 - 3\varphi & -2 - 4\varphi & -2 - 3\varphi \\
+-2\varphi & -4\varphi & -2 - 6\varphi & -4 - 8\varphi & -4 - 6\varphi \\
+-1 - 3\varphi & -2 - 6\varphi & -3 - 9\varphi & -6 - 12\varphi & -6 - 9\varphi \\
+-2 - 4\varphi & -4 - 8\varphi & -6 - 12\varphi & -8 - 16\varphi & -8 - 12\varphi \\
+-2 - 3\varphi & -4 - 6\varphi & -6 - 9\varphi & -8 - 12\varphi & -5 - 10\varphi
+\end{pmatrix},
+\]
+satisfying $G_2 G^{-1} = 2 I_5$ in $M_5(\mathbb{Z}[\varphi])$ and $\iota(G^{-1}_{i, j}) < 0$ for all $0 \le i, j \le 4$. Under Galois conjugation, $G^\sigma = \frac{1}{2}\bar{\iota}(G_2)$ is strictly positive definite on $\mathbb{R}^5$:
+\begin{align*}
+\sum_{i, j=0}^4 u_i u_j G^\sigma_{i, j}
+&= \left(u_0 - \frac{u_1}{2}\right)^2 + \frac{3}{4}\left(u_1 - \frac{2}{3}u_2\right)^2 + \frac{2}{3}\left(u_2 - \frac{3}{4}u_3\right)^2 \\
+&\quad + \frac{5}{8}\left(u_3 + \frac{4}{5}\varphi^{-1} u_4\right)^2 + \left(1 - \frac{2}{5}\varphi^{-2}\right) u_4^2,
+\end{align*}
+with $1 - \frac{2}{5}\varphi^{-2} > 0$. Applying Cauchy-Schwarz to $G^\sigma$ between $\sum_{k=0}^4 \bar{\iota}(c_k G^{-1}_{k, \cdot})$ and the $m$-th standard basis vector yields the uniform conjugate bound
+\[
+\bigl(\bar{\iota}(c_m)\bigr)^2 \le \sum_{i, j=0}^4 \bar{\iota}(c_i)\,\bar{\iota}(c_j)\,\bar{\iota}(G^{-1}_{i, j}) \qquad \bigl(c \in \mathbb{Z}[\varphi]^5,\ 0 \le m \le 4\bigr).
+\]
+
+Set $w_j = \sum_{k=0}^4 \iota(G^{-1}_{k, j})\, r_k$ for $0 \le j \le 4$, so $\langle w_j, r_i \rangle = \delta_{i, j}$, $\langle w_i, w_j \rangle = \iota(G^{-1}_{i, j}) < 0$, and every $x \in \mathbb{R}^5$ expands as $x = \sum_{j=0}^4 \langle x, r_j \rangle\, w_j$. Each reflection $s_i(x) = x - 2\langle r_i, x \rangle r_i$ is an involutive global hyperbolic isometry of $\mathbb{H}^4$, and finite words $w \in \{0, 1, 2, 3, 4\}^*$ generate the Coxeter group $W$ acting on $\mathbb{H}^4$.
+
+\subsection{Orbit discreteness and chamber uniqueness via reduction modulo \texorpdfstring{$5$}{5}}\label{subsec:discrete}
+
+For each word $\gamma \in W$, define $c(\gamma) \in \mathbb{Z}[\varphi]^5$ recursively by $c_j(\mathrm{id}) = \delta_{j, 4}$ and $c_j(s_i \gamma) = c_j(\gamma) - G_{2, i, j}\, c_i(\gamma)$, so that $\iota(c_j(\gamma)) = \langle \gamma(w_4), r_j \rangle$. Because each step preserves the bilinear form $G^{-1}$ in $\mathbb{Z}[\varphi]$, every $\gamma \in W$ obeys
+\begin{gather*}
+\sum_{i, j=0}^4 \iota(c_i(\gamma))\,\iota(c_j(\gamma))\,\iota(G^{-1}_{i, j}) = -(5 + 10\varphi), \\
+\sum_{i, j=0}^4 \bar{\iota}(c_i(\gamma))\,\bar{\iota}(c_j(\gamma))\,\bar{\iota}(G^{-1}_{i, j}) = 10\varphi - 15 < \left(\frac{11}{10}\right)^2,
+\end{gather*}
+whence $|\bar{\iota}(c_j(\gamma))| < 11/10$ for every $\gamma \in W$ and every $0 \le j \le 4$. Two consequences follow:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \emph{Local finiteness of the orbit $W \cdot w_4$.} Whenever $\max_m |\gamma(w_4)_m| \le M$, we have $|\iota(c_j(\gamma))| = |\langle \gamma(w_4), r_j \rangle| \le 4|M|$; combining this with $|\bar{\iota}(c_j(\gamma))| < 11/10$ and $\iota(a, b) - \bar{\iota}(a, b) = b\sqrt{5}$ bounds $|a|$ and $|b|$ linearly in $|M|$, so only finitely many points $\gamma(w_4)$ satisfy $\max_m |\gamma(w_4)_m| \le M$.
+\item \emph{Fundamental-chamber uniqueness.} If $\gamma(w_4)$ lies in the closed chamber $\mathcal{C} = \{x : \langle x, r_i \rangle \ge 0\ \forall i\}$, then $\iota(c_i(\gamma)) \ge 0$ for all $i$. Since every $\iota(G^{-1}_{i, j})$ is negative, dropping off-diagonal terms gives $-\iota(G^{-1}_{i, i})\,\iota(c_i(\gamma))^2 \le 5 + 10\varphi$ for each $i$, which together with $|\bar{\iota}(c_i(\gamma))| < 11/10$ confines each $c_i(\gamma)$ to a small finite list of integer pairs. Moreover, the map $f(a, b) = (a + 3b) \bmod 5$ is a ring homomorphism $\mathbb{Z}[\varphi] \to \mathbb{Z}/5\mathbb{Z}$ (since $(a_1 + 3b_1)(a_2 + 3b_2) \equiv a_1 a_2 + b_1 b_2 + 3(a_1 b_2 + b_1 a_2 + b_1 b_2) \pmod{5}$), under which each involutive step $c \mapsto c(s_i \cdot)$ is invertible and $f(c(\mathrm{id})) = (0, 0, 0, 0, 1) \ne 0$, so $f(c(\gamma)) \ne 0$. Applying $f$ to the $\mathbb{Z}[\varphi]$-quadratic identity $\sum_{i, j} c_i c_j G^{-1}_{i, j} = (-5, -10)$ (which becomes $3(x^2 + x y + y^2) \equiv 0 \pmod{5}$ in the surviving coordinates, forcing $x \equiv y \equiv 0 \pmod{5}$ since $-3$ is a quadratic nonresidue modulo~$5$) eliminates every candidate except $c(\gamma) = (0, 0, 0, 0, 1)$, proving $\gamma(w_4) = w_4$.
+\end{enumerate}
+
+Consequently, for every $z \in \mathcal{C} \cap \mathbb{H}^4$ and $\gamma \in W$, we have $-\langle z, w_4 \rangle \le -\langle z, \gamma(w_4) \rangle$: for strictly interior $z$ ($\langle z, r_i \rangle > 0$), minimizing $-\langle z, q \rangle$ over the discrete orbit $q \in W \cdot w_4$ forces $\langle q, r_i \rangle \ge 0$ for all $i$ (else reflecting by $s_i$ strictly decreases $-\langle z, q \rangle$) and hence $q = w_4$; continuity extends the inequality to all of $\mathcal{C} \cap \mathbb{H}^4$.
+
+\subsection{The Dirichlet-Voronoi honeycomb \texorpdfstring{$\mathcal{T}_0$}{T0}}\label{subsec:voronoi}
+
+Let $v_0 = (1, 0, 0, 0, 0) \in \mathbb{H}^4$ (which is proportional to $w_0$, stabilized by the spatial subgroup $W(H_4) = \langle s_1, s_2, s_3, s_4 \rangle$), and define the 5-vertex base simplex $P_0 = \{p_0, p_1, p_2, p_3, p_4\}$ as the orbit of $v_0$ under the subgroup $W(A_4) = \langle s_0, s_1, s_2, s_3 \rangle \cong S_5$ stabilizing $w_4$: $p_0 = v_0$ and $p_{m + 1} = s_m(p_m)$ ($0 \le m \le 3$), together with the five inward facet normals $n_a = \gamma_a(r_4)$ ($0 \le a \le 4$) obtained by transporting $r_4$ under $W(A_4)$. Since $p_1 = s_0(v_0) = (1 + 2\varphi,\, -2\varphi^{3/2},\, 0,\, 0,\, 0)$ satisfies $-\langle p_0, p_1 \rangle = 1 + 2\varphi = 2 + \sqrt{5} = \cosh s_*$, braid relations in $W(A_4)$ yield $-\langle p_a, p_b \rangle = 2 + \sqrt{5}$ for all $a \ne b$, so $P_0$ is a regular hyperbolic 5-cell of edge length $s_*$. Moreover, biorthogonality $\langle n_a, p_b \rangle = \varphi^{3/2}\delta_{a, b}$, $\sum_{a=0}^4 p_a = \varphi^{3/2} w_4$, and $\langle n_a, w_4 \rangle = 1$ give the Voronoi and half-space characterizations:
+\begin{align*}
+\convH(P_0) &= \{x \in \mathbb{H}^4 : \forall a,\ \langle n_a, x \rangle \ge 0\} \\
+&= \{x \in \mathbb{H}^4 : \forall \gamma \in W,\ -\langle x, w_4 \rangle \le -\langle x, \gamma(w_4) \rangle\}, \\
+\intH(\convH(P_0)) &= \{x \in \mathbb{H}^4 : \forall a,\ \langle n_a, x \rangle > 0\} \ni (10\varphi + 5)^{-1/2} w_4.
+\end{align*}
+Indeed, $\langle n_a, x \rangle = \frac{1}{2}\langle x, w_4 - s_{n_a}(w_4) \rangle \ge 0$ holds whenever $x$ lies in the Voronoi cell of $w_4$, yielding nonnegative barycentric weights $x = \sum_{a=0}^4 (\varphi^{-3/2}\langle n_a, x \rangle) p_a \in \convH(P_0)$; conversely, any $x \in \convH(P_0)$ satisfies $-\langle x, w_4 \rangle \le -\langle x, \gamma(w_4) \rangle$ because sorting the five weights via $W(A_4)$ sends $x$ into $\mathcal{C}$.
+
+Set $\mathcal{T}_0 = \{\gamma(P_0) : \gamma \in W\}$. Every cell $\gamma(P_0)$ is a regular hyperbolic 5-cell of edge length $s_*$ with nonempty interior, exposed vertices, and unique center $\gamma(w_4)$ (if $\gamma_1(w_4) = \gamma_2(w_4)$, the Voronoi characterization gives $\convH(\gamma_1(P_0)) = \convH(\gamma_2(P_0))$ and hence $\gamma_1(P_0) = \gamma_2(P_0)$ by exposedness of vertices). Every $x \in \mathbb{H}^4$ attains $\min_{q \in W \cdot w_4}(-\langle x, q \rangle)$ by local finiteness and the growth bound $q_0 \le 2 x_0(-\langle x, q \rangle)$, proving covering and local finiteness. For distinct cells $P_1, P_2 \in \mathcal{T}_0$ with centers $q_1 \ne q_2$, the difference $q_1 - q_2$ is strictly spacelike and normalizes to a unit spacelike bisector exposing $P_1 \cap P_2$ simultaneously in $P_1$ and $P_2$, giving disjoint interiors and $\convH(P_1) \cap \convH(P_2) = \convH(P_1 \cap P_2)$. Since $W$ acts by global hyperbolic isometries preserving $\mathcal{T}_0$ and $V(\mathcal{T}_0) = W \cdot v_0$, $\mathcal{T}_0$ is uniform. Finally, at $v_0 = (1, 0, 0, 0, 0)$ with the standard spatial tangent frame $e_j = \delta_{j + 1}$, we have $p_1 = \lift_{v_0, e, s_*}(-1, 0, 0, 0)$, and the four spatial reflections $s_1, s_2, s_3, s_4$ preserve $\Vsx$ and sweep $(-1, 0, 0, 0)$ over all $120$ points of $\Vsx$, giving $\lift_{v_0, e, s_*}(\Vsx) \subseteq N_{\mathcal{T}_0}(v_0)$. Conversely, any $y = \lift_{v_0, e, s_*}(u) \in N_{\mathcal{T}_0}(v_0)$ cannot have $u \in S^3 \setminus \Vsx$ because the covering bound of Section~\ref{subsec:edges} produces $u' \in \Vsx$ with $u \cdot u' > \varphi/2$, yielding two distinct vertices $y$ and $z = \lift_{v_0, e, s_*}(u')$ of $V(\mathcal{T}_0)$ with $\dH(y, z) < s_*$, whereas any two distinct vertices in $W \cdot v_0$ have hyperbolic distance at least $s_*$ (verified by reducing one vertex to $v_0$ and noting that the Voronoi star of $v_0$ separates $v_0$ from all non-adjacent vertices by distance $> s_*$). Transporting along $W$ proves \leandecl{HasVertexFigure} at every vertex of $\mathcal{T}_0$, completing Theorem~\ref{thm:exist3335}.
+
+\section{Classification of \texorpdfstring{$k\text{-pd}\{3,3,3,5\}$}{k-pd\{3,3,3,5\}} and Refutation of 6-Colorings}\label{sec:kpd}
+
+Let $\mathcal{T}$ be any convex honeycomb of $\mathbb{H}^4$ whose cells are regular hyperbolic 5-cells and whose vertices have vertex figure congruent to $\Vsx$. Write $x \sim y$ for the symmetric adjacency relation $\exists P \in \mathcal{T},\ \mathrm{IsPolytopeEdge}(P, x, y)$. As in Step~1 of Section~\ref{sec:nonexist}, every vertex-figure radius and every 5-cell edge length of $\mathcal{T}$ equals $s_* = \acosh(2 + \sqrt{5})$, and for any $v \in V(\mathcal{T})$ with $\{y : v \sim y\} = \lift_{v, e, s_*}(\Vsx)$ and any $u, w \in \Vsx$, one has
+\[
+\lift_{v, e, s_*}(u) \sim \lift_{v, e, s_*}(w) \iff u \cdot w = \frac{\varphi}{2},
+\]
+and the $600$ incident 5-cells at $v$ are precisely $\{v\} \cup \lift_{v, e, s_*}(K)$ for $K \in \mathcal{F}_3(\Vsx)$.
+
+\subsection{Complement duality and the icosahedral antipode identity}\label{subsec:antipode}
+
+For adjacent $x, y \in \Vsx$ ($x \cdot y = \varphi/2$), define the icosahedral antipode of $x$ in the 12-vertex link $I(y)$ by
+\[
+\alpha(x, y) = \varphi\, y - x \in \Vsx,
+\]
+which satisfies $|\alpha(x, y)|^2 = 1$, $\alpha(x, y) \cdot y = \varphi/2$ (so $\alpha(x, y) \in I(y)$), and $\alpha(x, y) \cdot x = \varphi^{-1}/2$; in fact $\alpha(x, y)$ is the unique point $r \in I(y)$ with $r \ne x$, $r \cdot x \ne \varphi/2$, and $I(y) \cap I(x) \cap I(r) = \emptyset$.
+
+\begin{lemma}[Icosahedral antipode-counting formula and asymmetric edges]\label{lem:antipode}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Let $U \subseteq \Vsx$ be a union of $m$ pairwise disjoint inscribed 24-cells, and let $x, y \in \Vsx$ satisfy $x \cdot y = \varphi/2$ and $y \notin U$. Setting $N_U(x, y) = |I(x) \cap I(y) \cap U|$, we have
+\[
+N_U(x, y) = \begin{cases}
+m + \mathbf{1}_{\alpha(y, x) \in U} + \mathbf{1}_{\alpha(x, y) \in U} & \text{if } x \notin U, \\
+(m - 1) + \mathbf{1}_{\alpha(y, x) \in U} + \mathbf{1}_{\alpha(x, y) \in U} & \text{if } x \in U.
+\end{cases}
+\]
+\item If $m \in \{1, 2\}$ and $U \subseteq \Vsx$ is a union of $m$ pairwise disjoint inscribed 24-cells, there exist $u, w \in \Vsx \setminus U$ with $u \cdot w = \varphi/2$, $\alpha(w, u) \in U$, and $\alpha(u, w) \notin U$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By additivity over the $m$ pairwise disjoint inscribed 24-cells comprising $U$, it suffices to treat a single inscribed 24-cell $C$. If $x \in C$, then $I(x) \cap C = \emptyset$ and $\alpha(y, x) \cdot x = \varphi/2$, $\alpha(x, y) \cdot x = \varphi^{-1}/2$ put $\alpha(y, x), \alpha(x, y) \notin C$, so the contribution is $0$ (accounting for the replacement of $m$ by $m - 1$ when $x \in U$). Now assume $x \notin C$ and $y \notin C$; by Proposition~\ref{prop:grid}(3), embed $C$ into a 5-cell partition $\{C_0, C_1, C_2, C_3, C_4\}$ with $x \in C_3$ and $y \in C_4$. Note that $\alpha(y, x), \alpha(x, y) \notin C_3 \cup C_4$, and $\alpha(y, x) \cdot \alpha(x, y) = -\varphi^{-1}/2$ forces $\alpha(y, x)$ and $\alpha(x, y)$ to lie in two distinct cells among $C_0, C_1, C_2$. For each $j \in \{0, 1, 2\}$, $I(x) \cap C_j$ is a 3-vertex mutual-$1/2$ clique, and $I(x) \cap I(y)$ is a 5-cycle whose independent sets have size at most $2$, so $|I(x) \cap I(y) \cap C_j| \le 2$ while $\sum_{j=0}^2 |I(x) \cap I(y) \cap C_j| = 5$. If $\alpha(y, x) \in C_j$, each of the other two vertices $z \in I(x) \cap C_j$ obeys $\frac{1}{2} = z \cdot (\varphi x - y) = \frac{\varphi^2}{2} - z \cdot y$, giving $z \cdot y = \varphi/2$ and $|I(x) \cap I(y) \cap C_j| = 2$; symmetrically, $\alpha(x, y) \in C_j$ implies $|I(x) \cap I(y) \cap C_j| = 2$. Because $\alpha(y, x)$ and $\alpha(x, y)$ occupy two distinct indices in $\{0, 1, 2\}$, those two indices contribute $2$ each and the third contributes $5 - 2 - 2 = 1$, proving $|I(x) \cap I(y) \cap C_j| = 1 + \mathbf{1}_{\alpha(y, x) \in C_j} + \mathbf{1}_{\alpha(x, y) \in C_j}$.
+
+(2) For $m = 1$, by $\mathrm{Aut}(\Vsx)$-transitivity take $U = C_{0, 0} = \Vtf$, choose $r = 1 \in U$ and $u = g_{10} \in I(1) \setminus U$, and set $w = \varphi u - r \in I(u)$, so $\alpha(w, u) = r = 1 \in U$; then $w \in \Vsn = \Vsx \setminus U$ and $\alpha(u, w) \cdot r = -\varphi^{-1}/2$ puts $\alpha(u, w) \notin C_{0, 0}$. For $m = 2$, by Proposition~\ref{prop:grid}(3) and row-column symmetry take $U = C_{0, 0} \sqcup C_{0, b}$ ($b \in \{1, 2, 3, 4\}$); letting $u$ vary along the neighbors of $1 \in C_{0, 0}$ outside $C_{0, b}$, four explicit witnesses in $I(1)$ cover all four values $b \in \{1, 2, 3, 4\}$ with $u, w, \alpha(u, w) \notin C_{0, 0} \sqcup C_{0, b}$ and $\alpha(w, u) = 1 \in C_{0, 0}$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:kpd}}\label{subsec:pf-kpd}
+
+Table~\ref{tab:kpd} summarizes the classification of $k\text{-pd}\{3,3,3,5\}$ across all $0 \le k \le 6$.
+
+\begin{table}[ht]
+\centering
+\caption{Classification of $k$-fold 24-cell partial diminishings of $\{3,3,3,5\}$.}\label{tab:kpd}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$k$ & Surviving link & Replacement cell & Exists & Mechanism \\
+\midrule
+$0$ & $\{3,3,5\}$ ($120$) & none & yes & $S = \emptyset$ \\
+$1$ & $s\{3,4,3\}$ ($96$) & $\{3,3,5\}$ ($120$) & no & $r = 4$ corona obstruction (Theorem~\ref{thm:corona}) \\
+$2$ & $2\text{-id}\{3,3,5\}$ ($72$) & $s\{3,4,3\}$ ($96$) & no & asymmetric triangle identity ($m = 1$) \\
+$3$ & $3\text{-id}\{3,3,5\}$ ($48$) & $2\text{-id}\{3,3,5\}$ ($72$) & no & asymmetric triangle identity ($m = 2$) \\
+$4$ & $\{3,4,3\}$ ($24$) & $3\text{-id}\{3,3,5\}$ ($48$) & no & complement $V(\mathcal{T}) \setminus S$ reduces to $k = 2$ \\
+$5$ & empty ($0$) & $\{3,4,3\}$ ($24$) & no & complement $V(\mathcal{T}) \setminus S$ reduces to $k = 1$ \\
+$6$ & none & $\{3,3,5\}$ ($120$) & yes & $S = V(\mathcal{T})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kpd}\textup{(1)}]
+For sufficiency (\texttt{\#L7839}), $S = \emptyset$ satisfies \leandecl{IsPartialDiminishing3335} for $k = 0$ (the empty 0-fold union at every $v \in V(\mathcal{T})$), and $S = V(\mathcal{T})$ satisfies it for $k = 6$ (the row partition $\mathcal{R}_0$ is a 5-fold union covering $\Vsx$ at every $v \in V(\mathcal{T})$).
+
+For necessity, by Proposition~\ref{prop:grid}(3) the complement $\Vsx \setminus U$ of any disjoint union of $m \le 5$ inscribed 24-cells is a disjoint union of $5 - m$ inscribed 24-cells; hence for $1 \le k \le 5$, replacing $S$ by $V(\mathcal{T}) \setminus S$ turns any $k$-fold partial diminishing into a $(6 - k)$-fold partial diminishing (interchanging $k$ with $5 - (k - 1) = 6 - k$ and $k - 1$ with $5 - k$). This reduces $k \in \{4, 5\}$ to $k \in \{2, 1\}$. Also, for every $k \ge 1$, any $k$-fold partial diminishing $S$ is nonempty (as $\mathcal{T}$ is nonempty and $S = \emptyset$ cannot cut a vertex link in $k \ge 1$ nonempty 24-cells).
+
+\emph{Exclusion of $k \in \{2, 3\}$.} Suppose $S$ is a $k$-fold partial diminishing with $k \in \{2, 3\}$, and pick $s \in S$. Its deleted link $U_s \subset \Vsx$ (via a frame $e^{(s)}$ at radius $s_*$) is a disjoint union of $m = k - 1 \in \{1, 2\}$ inscribed 24-cells. By Lemma~\ref{lem:antipode}(2), pick $u, w \in \Vsx \setminus U_s$ with $u \cdot w = \varphi/2$, $\alpha(w, u) \in U_s$, and $\alpha(u, w) \notin U_s$. Set $x = \Phi_s(u) \notin S$ and $y = \Phi_s(w) \notin S$; then $s, x, y$ are pairwise adjacent in $\mathcal{T}$. Observe that for any adjacent $a, b \in V(\mathcal{T})$ and common neighbor $q$ of $a$ and $b$, the lifted antipode $\Phi_a(\alpha(u_q, u_b))$ is characterized intrinsically in the graph $(V(\mathcal{T}), \sim)$ as the unique vertex $r \ne q$ with $a \sim r$, $b \sim r$, $q \not\sim r$, and no common neighbor of $\{a, b, q, r\}$; in particular, it is symmetric in $a$ and $b$. Consequently:
+\begin{itemize}[leftmargin=2em]
+\item in the link of $x$ (where $s \in S$ and $y \notin S$), the antipode of $y$ in the link of $s$ is $\Phi_s(\alpha(w, u)) \in S$;
+\item in the link of $y$ (where $s \in S$ and $x \notin S$), the antipode of $x$ in the link of $s$ is $\Phi_s(\alpha(u, w)) \notin S$;
+\item in both the link of $x$ and the link of $y$, the antipode of $s$ across the edge $(x, y)$ is the same vertex $s' \in V(\mathcal{T})$.
+\end{itemize}
+Now evaluate $N = |\{z \in S : s \sim z,\ x \sim z,\ y \sim z\}|$ in the link of $x$ (where $U_x$ is a $k$-union, $u_s \in U_x$, $u_y \notin U_x$) and in the link of $y$ (where $U_y$ is a $k$-union, $u_s \in U_y$, $u_x \notin U_y$) using the second branch of Lemma~\ref{lem:antipode}(1):
+\[
+N = (k - 1) + 1 + \mathbf{1}_{s' \in S} = k + \mathbf{1}_{s' \in S}, \qquad N = (k - 1) + 0 + \mathbf{1}_{s' \in S} = (k - 1) + \mathbf{1}_{s' \in S}
+\]
+(while at $s$, the first branch gives $N = k$). Equating the two expressions for $N$ yields $k = k - 1$, a contradiction.
+
+\emph{Exclusion of $k = 1$.} Suppose $S$ is a $1$-fold partial diminishing, and pick $o \in S$ with 600-cell link $\{y : o \sim y\} = \Psi(\Vsx)$, where $\Psi(u) = \lift_{o, e^{(o)}, s_*}(u)$. Because $k - 1 = 0$, $U_o = \emptyset$, so $\Psi(u) \notin S$ for every $u \in \Vsx$. At each vertex $\Psi(u)$, its deleted link is a single inscribed 24-cell $C_u$ containing the direction $u$ pointing back to $o \in S$ (transported into the canonical frame $E_u$ of Section~\ref{sec:nonexist}, Step~3, where $A_u(\Vsx) = \Vsx$ because the entire link of $\Psi(u)$ is already $\Vsx$ and shares $u$ and $I(u)$). For every $K \in \mathcal{F}_3(\Vsx)$ and every $u \in K$, the lifted dual point $\Lambda_u(\delta_u(K)) = o'_K$ in~\eqref{eq:oK} depends only on $K$ and not on $u \in K$, so defining $X(K)$ by $o'_K \in S$ yields $X(K) \iff \delta_u(K) \in C_u$ for all $u \in K$, contradicting the $r = 4$ clause of Theorem~\ref{thm:corona}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kpd}\textup{(2)}]
+Suppose $c : \mathbb{R}^5 \to \{0, 1, 2, 3, 4, 5\}$ satisfies \leandecl{IsSixColoring3335} on $\mathcal{T}$ (\texttt{\#L8142}), and set $S = \{v \in V(\mathcal{T}) : c(v) = 0\}$. For every $v \in V(\mathcal{T}) \setminus S$, $c(v) \ne 0$, so the link directions mapped into $S$ form a single inscribed 24-cell (a $1$-fold union). For every $v \in S$, $c(v) = 0$, and the five inscribed 24-cells corresponding to colors $a \in \{1, 2, 3, 4, 5\}$ are pairwise disjoint and total $5 \times 24 = 120 = |\Vsx|$ vertices, so no link direction at $v$ has color $0$ (an empty $0$-fold union). Hence $S$ satisfies \leandecl{IsPartialDiminishing3335} for $k = 1$, contradicting Theorem~\ref{thm:kpd}(1).
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+All definitions, auxiliary lemmas, and main theorems of Sections~\ref{sec:intro}--\ref{sec:kpd} are formalized and verified in Lean~4 with Mathlib in the single file \texttt{Mathoverflow437153.lean}, whose direct Mathlib imports are the modules for $\acosh$ (\texttt{Analysis.SpecialFunctions.Arcosh}) and inverse trigonometric functions (\texttt{Trigonometric.Inverse}), set cardinality (\texttt{Data.Set.Card}), and permutation signs (\texttt{GroupTheory.Perm.Sign}). Every declaration compiles under the default heartbeat limit without \texttt{sorry}, custom axioms, or computational reflection, and the axiom footprint of each exported theorem consists solely of \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean} records the public declarations in the namespace \leandecl{Mathoverflow437153} (\texttt{\#L38}) together with their line numbers in \texttt{Mathoverflow437153.lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Public definitions and exported theorems in \texttt{Mathoverflow437153.lean}.}\label{tab:lean}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Mathematical object or result & Lean 4 declaration & Line \\
+\midrule
+Minkowski form and $\mathbb{H}^4$ & \leandecl{minkowskiInner}, \leandecl{H4} & \texttt{\#L41}, \texttt{\#L45} \\
+Hyperbolic distance and isometries & \leandecl{hypDist}, \leandecl{IsHypIsometry} & \texttt{\#L48}, \texttt{\#L51} \\
+Geodesic hulls and interiors & \leandecl{hypHull}, \leandecl{hypInterior} & \texttt{\#L56}, \texttt{\#L60} \\
+Exposed faces and edges & \leandecl{IsSupportingFace}, \leandecl{IsPolytopeEdge} & \texttt{\#L65}, \texttt{\#L70} \\
+Honeycombs and vertices & \leandecl{honeycombVertices}, \leandecl{IsConvexHoneycomb} & \texttt{\#L76}, \texttt{\#L80} \\
+Uniform honeycombs & \leandecl{IsConvexUniformHoneycomb} & \texttt{\#L93} \\
+Tangent frames and sphere lift & \leandecl{IsOrthonormalTangentFrame}, \leandecl{sphereLift} & \texttt{\#L99}, \texttt{\#L106} \\
+Regular hyperbolic 5-cell & \leandecl{IsRegularFiveCell} & \texttt{\#L111} \\
+Spherical $\{3,4,3\}$ and $s\{3,4,3\}$ & \leandecl{IsTwentyFourCellDir}, \leandecl{IsSnub24CellDir} & \texttt{\#L118}, \texttt{\#L124} \\
+Spherical and hyperbolic $\{3,3,5\}$ & \leandecl{IsSixHundredCellDir}, \leandecl{IsRegularSixHundredCell} & \texttt{\#L132}, \texttt{\#L135} \\
+Vertex figure and Euclidean dot & \leandecl{HasVertexFigure}, \leandecl{euclidDot} & \texttt{\#L143}, \texttt{\#L149} \\
+Dihedral functions $\theta_5$, $\theta_{600}$ & \leandecl{fiveCellDihedral}, \leandecl{sixHundredCellDihedral} & \texttt{\#L153}, \texttt{\#L157} \\
+Inscribed 24-cells and unions & \leandecl{IsInscribed24Cell}, \leandecl{IsDisjoint24CellUnion} & \texttt{\#L161}, \texttt{\#L166} \\
+Partial diminishings and 6-colorings & \leandecl{IsPartialDiminishing3335}, \leandecl{IsSixColoring3335} & \texttt{\#L177}, \texttt{\#L193} \\
+Tetrahedral facets and dual $\delta_v(K)$ & \leandecl{IsTet600}, \leandecl{tetDual} & \texttt{\#L202}, \texttt{\#L208} \\
+Theorem~\ref{thm:dihedral} (monotonicity of $\theta_5$) & \leandecl{fiveCellDihedral\_strictAnti} & \texttt{\#L490} \\
+Theorem~\ref{thm:dihedral} (monotonicity of $\theta_{600}$) & \leandecl{sixHundredCellDihedral\_strictAnti} & \texttt{\#L505} \\
+Theorem~\ref{thm:dihedral} (unique holonomy scale $s_*$) & \leandecl{snub24\_holonomy\_unique\_edgeLength} & \texttt{\#L538} \\
+Theorem~\ref{thm:corona} (24-cells and 5-colorings) & \leandecl{sixHundredCell\_five\_colorings} & \texttt{\#L1914} \\
+Theorem~\ref{thm:corona} ($5, 5, 1, 0$ corona threshold) & \leandecl{sixHundredCell\_corona\_threshold} & \texttt{\#L3861} \\
+Theorem~\ref{thm:nonexist} (uniformity-free nonexistence) & \leandecl{not\_exists\_fiveCell\_sixHundredCell\_honeycomb} & \texttt{\#L5403} \\
+Theorem~\ref{thm:nonexist} (MathOverflow 437153) & \leandecl{not\_mathoverflow\_437153} & \texttt{\#L5636} \\
+Theorem~\ref{thm:exist3335} (existence of $\{3,3,3,5\}$) & \leandecl{exists\_order\_five\_five\_cell\_honeycomb} & \texttt{\#L7056} \\
+Theorem~\ref{thm:kpd}(1) ($k\text{-pd}\{3,3,3,5\}$ classification) & \leandecl{partial\_diminishing\_3335\_iff} & \texttt{\#L7839} \\
+Theorem~\ref{thm:kpd}(2) (no 6-coloring of $\{3,3,3,5\}$) & \leandecl{not\_exists\_six\_coloring\_3335} & \texttt{\#L8142} \\
+Theorem~\ref{thm:dihedral} (supporting-normal realization) & \leandecl{regular\_polytope\_dihedral\_realization} & \texttt{\#L8468} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Cox40}
+H.~S.~M.~Coxeter, \emph{Regular and semi-regular polytopes.~I}, Math.\ Z.\ \textbf{46} (1940), 380--407, \texttt{doi:10.1007/BF01181449}.
+
+\bibitem{Cox56}
+H.~S.~M.~Coxeter, \emph{Regular honeycombs in hyperbolic space}, Proceedings of the International Congress of Mathematicians, 1954, Amsterdam, vol.~III, Erven P.~Noordhoff N.V., Groningen; North-Holland Publishing Co., Amsterdam, 1956, pp.~155--169.
+
+\bibitem{Cox73}
+H.~S.~M.~Coxeter, \emph{Regular Polytopes}, 3rd ed., Dover Publications, New York, 1973.
+
+\bibitem{Cox85}
+H.~S.~M.~Coxeter, \emph{Regular and semi-regular polytopes.~II}, Math.\ Z.\ \textbf{188} (1985), 559--591, \texttt{doi:10.1007/BF01161657}.
+
+\bibitem{Cox88}
+H.~S.~M.~Coxeter, \emph{Regular and semi-regular polytopes.~III}, Math.\ Z.\ \textbf{200} (1988), 3--45, \texttt{doi:10.1007/BF01161745}.
+
+\bibitem{Gos00}
+T.~Gosset, \emph{On the regular and semi-regular figures in space of $n$ dimensions}, Messenger of Math.\ \textbf{29} (1900), 43--48.
+
+\bibitem{Hum90}
+J.~E.~Humphreys, \emph{Reflection Groups and Coxeter Groups}, Cambridge Studies in Advanced Mathematics, vol.~29, Cambridge University Press, Cambridge, 1990, \texttt{doi:10.1017/CBO9780511623646}.
+
+\bibitem{Kli26}
+R.~Klitzing, \emph{Vertex figures, etc.}, Polytope Encyclopedia, \url{https://bendwavy.org/klitzing/explain/verf.htm} (last modified February~2, 2026).
+
+\bibitem{Rat19}
+J.~G.~Ratcliffe, \emph{Foundations of Hyperbolic Manifolds}, 3rd ed., Graduate Texts in Mathematics, vol.~149, Springer, Cham, 2019, \texttt{doi:10.1007/978-3-030-31597-9}.
+
+\bibitem{Seb22}
+Daniel Sebald, \emph{Is there a 5-cell-600-cell honeycomb}, MathOverflow question 437153, December~24, 2022, \url{https://mathoverflow.net/questions/437153}, including comment 1128641 by R.~Klitzing, January~3, 2023.
+
+\bibitem{Vin85}
+E.~B.~Vinberg, \emph{Hyperbolic reflection groups}, Russian Math.\ Surveys \textbf{40} (1985), no.~1, 31--75, \texttt{doi:10.1070/RM1985v040n01ABEH003527}.
+
+\end{thebibliography}
+
+\end{document}

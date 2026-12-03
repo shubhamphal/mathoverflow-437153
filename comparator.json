@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "enable_nanoda": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "theorem_names": [
+    "Mathoverflow437153.fiveCellDihedral_strictAnti",
+    "Mathoverflow437153.sixHundredCellDihedral_strictAnti",
+    "Mathoverflow437153.snub24_holonomy_unique_edgeLength",
+    "Mathoverflow437153.sixHundredCell_five_colorings",
+    "Mathoverflow437153.sixHundredCell_corona_threshold",
+    "Mathoverflow437153.not_exists_fiveCell_sixHundredCell_honeycomb",
+    "Mathoverflow437153.not_mathoverflow_437153",
+    "Mathoverflow437153.exists_order_five_five_cell_honeycomb",
+    "Mathoverflow437153.partial_diminishing_3335_iff",
+    "Mathoverflow437153.not_exists_six_coloring_3335",
+    "Mathoverflow437153.regular_polytope_dihedral_realization"
+  ]
+}
